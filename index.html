@@ -196,8 +196,11 @@
   <p class="en" data-i18n="mic_instr"></p>
   <p>휴대전화를 손에 들거나 책상에 세워 입에서 30cm쯤 떨어뜨리고, 끝날 때까지 같은 거리를 유지해 주세요. 마이크를 손으로 가리지 마세요.</p>
   <p class="en" data-i18n="chk_hold"></p>
-  <label for="mic-select">사용할 마이크 <span class="en" data-i18n="mic_select"></span></label>
-  <select id="mic-select"></select>
+  <!-- 마이크 목록: 기기가 기본으로 잡은 마이크를 자동으로 쓰므로 평소에는 숨김. 소리가 전혀 들어오지 않을 때만 나타남 -->
+  <div id="mic-picker" style="display:none">
+    <label for="mic-select">사용할 마이크 <span class="en" data-i18n="mic_select"></span></label>
+    <select id="mic-select"></select>
+  </div>
   <p class="status" id="mic-info" style="text-align:left"></p>
   <div class="recbar" style="margin-top:24px"><span class="dot" id="mic-dot"></span><div class="meter"><div id="mic-meter"></div></div></div>
   <p class="status" id="mic-status"></p>
@@ -219,10 +222,10 @@
   </div>
 </section>
 
-<!-- 3-1. 사전 어휘 확인 (단어 익히기보다 먼저) -->
+<!-- 단어 확인(친숙도 조사): 본 녹음이 모두 끝난 뒤에 나옴 -->
 <section class="screen" id="s-fam">
   <h2>단어 확인 <span class="en" data-i18n="fam_title"></span></h2>
-  <p>아래 단어를 얼마나 알고 있는지 표시해 주세요. 시험이 아닙니다. 사전을 찾지 말고 지금 아는 대로 고르세요.</p>
+  <p>녹음이 모두 끝났습니다. 마지막으로, 이 실험을 하기 전에 아래 단어를 얼마나 알고 있었는지 표시해 주세요. 시험이 아닙니다. 사전을 찾지 말고 답해 주세요.</p>
   <p class="en" data-i18n="fam_instr"></p>
   <div id="fam-list"></div>
   <p class="notice err" id="fam-err" style="display:none"></p>
@@ -273,14 +276,22 @@
 
 <!-- 6. 완료 -->
 <section class="screen" id="s-done">
-  <h2>모두 끝났습니다. 참여해 주셔서 감사합니다.</h2>
-  <p class="en" data-i18n="done_title"></p>
+  <div id="done-sending">
+    <h2>파일을 보내는 중입니다. 이 화면을 닫지 마세요.</h2>
+    <p class="en" data-i18n="sending_title"></p>
+  </div>
+  <div id="done-finished" style="display:none">
+    <h2>모두 끝났습니다. 참여해 주셔서 감사합니다.</h2>
+    <p class="en" data-i18n="done_title"></p>
+  </div>
   <p>참여 코드: <strong id="done-pid"></strong><br>문제가 있으면 이 코드를 연구자에게 알려 주세요. <span class="en" data-i18n="done_code"></span></p>
   <p class="status" id="done-status"></p>
   <div id="done-fail" style="display:none">
     <div class="notice err">
-      <p>일부 녹음이 전송되지 않았습니다. 아래 파일을 내려받아 연구자에게 보내 주세요.</p>
+      <p>일부 파일이 전송되지 않았습니다. 와이파이 연결을 확인하고 '다시 보내기'를 눌러 주세요. 그래도 전송되지 않으면 아래 파일을 내려받아 연구자에게 보내 주세요.</p>
       <p class="en" data-i18n="fail_instr"></p>
+      <div class="row" style="margin:14px 0"><button id="b-resend" data-bi="retry_send">다시 보내기</button></div>
+      <p class="status" id="fail-reason" style="text-align:left"></p>
       <div class="fails" id="fail-links"></div>
     </div>
   </div>
@@ -356,8 +367,8 @@ const MAX_REC_MS = 30000;   // 상한, 넘으면 자동 종료
 // 본 시행은 REPEATS개의 블록으로 진행됩니다. 한 블록에 모든 자극이 한 번씩 나오고,
 // RANDOMIZE가 true이면 블록 안에서 순서를 섞되 같은 쌍의 두 단어는 연달아 나오지 않습니다.
 const BREAK_EVERY_BLOCKS = 2;     // 이 블록 수마다 휴식 화면. 0이면 휴식 없음
-const FAMILIARITY_CHECK = true;   // 사전 어휘 확인 화면 사용 여부
-const PRETRAINING = true;         // 단어 익히기(사전 학습) 화면 사용 여부
+const FAMILIARITY_CHECK = true;   // 단어 확인(친숙도 조사) 화면 사용 여부. 본 녹음이 모두 끝난 뒤에 나옵니다.
+const PRETRAINING = false;        // 단어 익히기(뜻 설명) 화면 사용 여부. 켜면 연습 전에 나오며, 친숙도 조사 결과에 영향을 줍니다.
 const MAX_REDO = 1;         // 시행당 재녹음 허용 횟수
 
 // 마이크 점검 기준. 기준에 못 미치면 경고를 띄워 다시 녹음하도록 권합니다.
@@ -371,6 +382,11 @@ const PHONE_NOTICE = true;    // 스마트폰이 아닌 기기로 접속하면 �
 // 진행 상황(참여 코드, 문장 순서, 몇 번째 문장인지)만 기기에 저장하며 이름과 연락처는 저장하지 않습니다.
 const ALLOW_RESUME = true;    // false로 하면 이어서 하기를 쓰지 않음
 const RESUME_HOURS = 72;      // 이 시간이 지난 저장분은 무시하고 처음부터 시작
+
+// 파일 전송. 전송에 실패하면 아래 간격(밀리초)으로 다시 시도하고, 끝 화면에서 남은 파일을 한 번 더 보냅니다.
+const UPLOAD_RETRY_MS = [2000, 5000, 10000];   // 재시도 간격. 항목 수가 재시도 횟수
+const UPLOAD_TIMEOUT_MS = 60000;               // 한 번의 전송이 이 시간 안에 끝나지 않으면 실패로 보고 다시 시도
+const UPLOAD_PARALLEL = 2;                     // 동시에 보내는 파일 수
 
 /* =====================================================================
    언어 (번역문은 여기서 고칠 수 있습니다)
@@ -395,8 +411,8 @@ const KO = {
   mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", recording: "녹음 중",
   sending: "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요.", sent: "전송이 완료되었습니다. 창을 닫아도 됩니다.",
   fam_all: "모든 단어에 답해 주세요.", practice: "연습",
-  fam_know: "뜻을 안다", fam_seen: "본 적은 있지만 뜻은 모른다", fam_never: "처음 본다",
-  pause: "잠시 쉬기", resume_yes: "이어서 하기", resume_no: "처음부터 다시",
+  fam_know: "뜻을 알고 있었다", fam_seen: "본 적은 있었지만 뜻은 몰랐다", fam_never: "이 실험에서 처음 봤다",
+  pause: "잠시 쉬기", resume_yes: "이어서 하기", resume_no: "처음부터 다시", retry_send: "다시 보내기",
 };
 
 const I18N = {
@@ -430,7 +446,7 @@ const I18N = {
     mic_nosignal: "If the green bar does not move while you speak, choose a different microphone in the list above.",
     mic_clear: "Can you hear your voice clearly?",
     fam_title: "Word check",
-    fam_instr: "Mark how well you know each word. This is not a test. Please do not look anything up.",
+    fam_instr: "The recording is finished. Finally, mark how well you knew each word before this experiment. This is not a test. Please do not look anything up.",
     learn_title: "Learn the words",
     learn_instr: "These words appear in the experiment. Read their meanings. You do not need to read them aloud.",
     trial_hint: "Read the sentence silently first, then read it aloud. Press “다음” when you have finished.",
@@ -446,14 +462,15 @@ const I18N = {
     resume_no: "Start over",
     done_title: "All done. Thank you for taking part.",
     done_code: "This is your participation code. If you have any problem, tell the researcher this code.",
-    fail_instr: "Some recordings could not be sent. Please download the files below and send them to the researcher.",
+    fail_instr: "Some files could not be sent. Check your Wi-Fi connection and press “다시 보내기”. If they still cannot be sent, download the files below and send them to the researcher.",
+    sending_title: "Sending your files. Please do not close this page.", retry_send: "Send again",
     next: "Next", start: "Start", cont: "Continue", rec3: "Start recording (3 s)", mic_ok: "Yes, it is clear", redo: "Record again",
     select: "Select", female: "Female", male: "Male", other_gender: "Other / prefer not to say", none: "None",
     mic_preparing: "Preparing the microphone…", fill_all: "Please fill in every field.",
     mic_unavail: "Microphone unavailable. Allow the microphone for this browser in your phone's settings, then reload the page.",
     recording: "Recording", sending: "Sending files, please keep this window open.", sent: "All files sent. You may close this window.",
     fam_all: "Please answer for every word.", practice: "Practice",
-    fam_know: "I know the meaning", fam_seen: "I have seen it but do not know the meaning", fam_never: "I have never seen it",
+    fam_know: "I knew the meaning", fam_seen: "I had seen it but did not know the meaning", fam_never: "I saw it for the first time in this experiment",
   },
   zh: {
     title_sub: "韩语发音录音实验",
@@ -485,7 +502,7 @@ const I18N = {
     mic_nosignal: "如果说话时绿色条不动，请在上面的列表中选择其他麦克风。",
     mic_clear: "能清楚地听到自己的声音吗？",
     fam_title: "词语确认",
-    fam_instr: "请标出您对每个词的了解程度。这不是考试，请不要查词典。",
+    fam_instr: "录音已全部结束。最后，请标出在参加本实验之前您对每个词的了解程度。这不是考试，请不要查词典。",
     learn_title: "熟悉词语",
     learn_instr: "这些是实验中出现的词。请阅读它们的意思，不需要读出声。",
     trial_hint: "请先默读句子，然后大声朗读。读完后请按“다음”。",
@@ -501,14 +518,15 @@ const I18N = {
     resume_no: "重新开始",
     done_title: "全部结束。感谢您的参加。",
     done_code: "这是您的参加代码。如有问题，请把此代码告诉研究者。",
-    fail_instr: "部分录音未能发送。请下载下面的文件并发给研究者。",
+    fail_instr: "部分文件未能发送。请检查 Wi-Fi 连接，然后按“다시 보내기”。如果仍然无法发送，请下载下面的文件并发给研究者。",
+    sending_title: "正在发送文件，请不要关闭此页面。", retry_send: "重新发送",
     next: "下一步", start: "开始", cont: "继续", rec3: "开始录音（3秒）", mic_ok: "是的，听得清楚", redo: "重新录音",
     select: "请选择", female: "女", male: "男", other_gender: "其他／不愿回答", none: "无",
     mic_preparing: "正在准备麦克风…", fill_all: "请填写所有项目。",
     mic_unavail: "无法使用麦克风。请在手机设置中允许此浏览器使用麦克风，然后刷新页面。",
     recording: "正在录音", sending: "正在发送录音文件，请不要关闭窗口。", sent: "发送完成，可以关闭窗口了。",
     fam_all: "请回答所有词语。", practice: "练习",
-    fam_know: "知道意思", fam_seen: "见过，但不知道意思", fam_never: "第一次见",
+    fam_know: "之前就知道意思", fam_seen: "之前见过，但不知道意思", fam_never: "在本实验中第一次见到",
   },
   vi: {
     title_sub: "Thí nghiệm ghi âm phát âm tiếng Hàn",
@@ -540,7 +558,7 @@ const I18N = {
     mic_nosignal: "Nếu thanh màu xanh không chuyển động khi bạn nói, hãy chọn micro khác trong danh sách ở trên.",
     mic_clear: "Bạn có nghe rõ giọng của mình không?",
     fam_title: "Kiểm tra từ",
-    fam_instr: "Hãy đánh dấu mức độ bạn biết từng từ. Đây không phải bài kiểm tra. Xin đừng tra từ điển.",
+    fam_instr: "Phần ghi âm đã xong. Cuối cùng, hãy đánh dấu mức độ bạn đã biết từng từ trước khi tham gia thí nghiệm này. Đây không phải bài kiểm tra. Xin đừng tra từ điển.",
     learn_title: "Làm quen với từ",
     learn_instr: "Đây là các từ xuất hiện trong thí nghiệm. Hãy đọc nghĩa của từ. Không cần đọc thành tiếng.",
     trial_hint: "Trước tiên hãy đọc thầm câu, sau đó đọc to. Đọc xong thì bấm “다음”.",
@@ -556,14 +574,15 @@ const I18N = {
     resume_no: "Làm lại từ đầu",
     done_title: "Đã hoàn thành. Cảm ơn bạn đã tham gia.",
     done_code: "Đây là mã tham gia của bạn. Nếu có vấn đề, hãy báo mã này cho nghiên cứu viên.",
-    fail_instr: "Một số bản ghi âm chưa gửi được. Hãy tải các tệp bên dưới và gửi cho nghiên cứu viên.",
+    fail_instr: "Một số tệp chưa gửi được. Hãy kiểm tra kết nối Wi-Fi rồi bấm “다시 보내기”. Nếu vẫn không gửi được, hãy tải các tệp bên dưới và gửi cho nghiên cứu viên.",
+    sending_title: "Đang gửi tệp. Xin đừng đóng trang này.", retry_send: "Gửi lại",
     next: "Tiếp", start: "Bắt đầu", cont: "Tiếp tục", rec3: "Bắt đầu ghi âm (3 giây)", mic_ok: "Có, nghe rõ", redo: "Ghi âm lại",
     select: "Chọn", female: "Nữ", male: "Nam", other_gender: "Khác / không muốn trả lời", none: "Không có",
     mic_preparing: "Đang chuẩn bị micro…", fill_all: "Hãy điền tất cả các mục.",
     mic_unavail: "Không dùng được micro. Hãy cho phép trình duyệt này dùng micro trong phần cài đặt của điện thoại, rồi tải lại trang.",
     recording: "Đang ghi âm", sending: "Đang gửi tệp ghi âm, xin đừng đóng cửa sổ.", sent: "Đã gửi xong. Bạn có thể đóng cửa sổ.",
     fam_all: "Hãy trả lời cho tất cả các từ.", practice: "Luyện tập",
-    fam_know: "Biết nghĩa", fam_seen: "Đã thấy nhưng không biết nghĩa", fam_never: "Chưa thấy bao giờ",
+    fam_know: "Đã biết nghĩa", fam_seen: "Đã từng thấy nhưng không biết nghĩa", fam_never: "Lần đầu thấy trong thí nghiệm này",
   },
   fr: {
     title_sub: "Expérience d’enregistrement de la prononciation du coréen",
@@ -595,7 +614,7 @@ const I18N = {
     mic_nosignal: "Si la barre verte ne bouge pas quand vous parlez, choisissez un autre microphone dans la liste ci-dessus.",
     mic_clear: "Entendez-vous clairement votre voix ?",
     fam_title: "Vérification des mots",
-    fam_instr: "Indiquez à quel point vous connaissez chaque mot. Ce n’est pas un test. Ne cherchez rien dans un dictionnaire.",
+    fam_instr: "L’enregistrement est terminé. Pour finir, indiquez à quel point vous connaissiez chaque mot avant cette expérience. Ce n’est pas un test. Ne cherchez rien dans un dictionnaire.",
     learn_title: "Découverte des mots",
     learn_instr: "Ces mots apparaissent dans l’expérience. Lisez leur sens. Il n’est pas nécessaire de les lire à voix haute.",
     trial_hint: "Lisez d’abord la phrase en silence, puis lisez-la à voix haute. Appuyez sur « 다음 » quand vous avez fini.",
@@ -611,14 +630,15 @@ const I18N = {
     resume_no: "Recommencer",
     done_title: "C’est terminé. Merci de votre participation.",
     done_code: "Voici votre code de participation. En cas de problème, communiquez ce code au chercheur.",
-    fail_instr: "Certains enregistrements n’ont pas pu être envoyés. Téléchargez les fichiers ci-dessous et envoyez-les au chercheur.",
+    fail_instr: "Certains fichiers n’ont pas pu être envoyés. Vérifiez votre connexion Wi-Fi et appuyez sur « 다시 보내기 ». S’ils ne partent toujours pas, téléchargez les fichiers ci-dessous et envoyez-les au chercheur.",
+    sending_title: "Envoi des fichiers en cours. Ne fermez pas cette page.", retry_send: "Renvoyer",
     next: "Suivant", start: "Commencer", cont: "Continuer", rec3: "Enregistrer (3 s)", mic_ok: "Oui, c’est clair", redo: "Réenregistrer",
     select: "Choisir", female: "Femme", male: "Homme", other_gender: "Autre / ne souhaite pas répondre", none: "Aucun",
     mic_preparing: "Préparation du microphone…", fill_all: "Veuillez remplir tous les champs.",
     mic_unavail: "Microphone indisponible. Autorisez le microphone pour ce navigateur dans les réglages du téléphone, puis rechargez la page.",
     recording: "Enregistrement en cours", sending: "Envoi des fichiers en cours, ne fermez pas cette fenêtre.", sent: "Tous les fichiers ont été envoyés. Vous pouvez fermer cette fenêtre.",
     fam_all: "Veuillez répondre pour chaque mot.", practice: "Entraînement",
-    fam_know: "Je connais le sens", fam_seen: "Déjà vu, mais je ne connais pas le sens", fam_never: "Jamais vu",
+    fam_know: "Je connaissais le sens", fam_seen: "Déjà vu, mais je ne connaissais pas le sens", fam_never: "Vu pour la première fois dans cette expérience",
   },
   ru: {
     title_sub: "Эксперимент по записи корейского произношения",
@@ -650,7 +670,7 @@ const I18N = {
     mic_nosignal: "Если зелёная полоска не двигается, когда вы говорите, выберите другой микрофон в списке выше.",
     mic_clear: "Вы чётко слышите свой голос?",
     fam_title: "Проверка слов",
-    fam_instr: "Отметьте, насколько хорошо вы знаете каждое слово. Это не тест. Пожалуйста, не пользуйтесь словарём.",
+    fam_instr: "Запись закончена. В заключение отметьте, насколько хорошо вы знали каждое слово до этого эксперимента. Это не тест. Пожалуйста, не пользуйтесь словарём.",
     learn_title: "Знакомство со словами",
     learn_instr: "Эти слова встречаются в эксперименте. Прочитайте их значения. Читать вслух не нужно.",
     trial_hint: "Сначала прочитайте предложение про себя, затем вслух. Когда закончите, нажмите «다음».",
@@ -666,14 +686,15 @@ const I18N = {
     resume_no: "Начать заново",
     done_title: "Всё готово. Спасибо за участие.",
     done_code: "Это ваш код участника. Если возникнут проблемы, сообщите этот код исследователю.",
-    fail_instr: "Некоторые записи не удалось отправить. Скачайте файлы ниже и отправьте их исследователю.",
+    fail_instr: "Некоторые файлы не удалось отправить. Проверьте подключение к Wi-Fi и нажмите «다시 보내기». Если отправить всё равно не получается, скачайте файлы ниже и отправьте их исследователю.",
+    sending_title: "Файлы отправляются. Пожалуйста, не закрывайте эту страницу.", retry_send: "Отправить ещё раз",
     next: "Далее", start: "Начать", cont: "Продолжить", rec3: "Начать запись (3 с)", mic_ok: "Да, слышно хорошо", redo: "Записать заново",
     select: "Выберите", female: "Женский", male: "Мужской", other_gender: "Другое / не хочу отвечать", none: "Нет",
     mic_preparing: "Подготовка микрофона…", fill_all: "Пожалуйста, заполните все поля.",
     mic_unavail: "Микрофон недоступен. Разрешите этому браузеру доступ к микрофону в настройках телефона, затем обновите страницу.",
     recording: "Идёт запись", sending: "Файлы отправляются, не закрывайте окно.", sent: "Все файлы отправлены. Окно можно закрыть.",
     fam_all: "Пожалуйста, ответьте по каждому слову.", practice: "Тренировка",
-    fam_know: "Знаю значение", fam_seen: "Видел(а), но значения не знаю", fam_never: "Вижу впервые",
+    fam_know: "Знал(а) значение", fam_seen: "Видел(а) раньше, но значения не знал(а)", fam_never: "Впервые увидел(а) в этом эксперименте",
   },
   tr: {
     title_sub: "Korece telaffuz kayıt deneyi",
@@ -705,7 +726,7 @@ const I18N = {
     mic_nosignal: "Konuşurken yeşil çubuk hareket etmiyorsa yukarıdaki listeden başka bir mikrofon seçin.",
     mic_clear: "Sesinizi net duyabiliyor musunuz?",
     fam_title: "Kelime kontrolü",
-    fam_instr: "Her kelimeyi ne kadar bildiğinizi işaretleyin. Bu bir sınav değildir. Lütfen sözlüğe bakmayın.",
+    fam_instr: "Kayıt bitti. Son olarak, bu deneyden önce her kelimeyi ne kadar bildiğinizi işaretleyin. Bu bir sınav değildir. Lütfen sözlüğe bakmayın.",
     learn_title: "Kelimeleri tanıma",
     learn_instr: "Bu kelimeler deneyde geçmektedir. Anlamlarını okuyun. Sesli okumanıza gerek yok.",
     trial_hint: "Cümleyi önce içinizden, sonra sesli okuyun. Bitirince “다음” düğmesine basın.",
@@ -721,14 +742,15 @@ const I18N = {
     resume_no: "Baştan başla",
     done_title: "Hepsi bitti. Katıldığınız için teşekkür ederiz.",
     done_code: "Bu sizin katılım kodunuz. Bir sorun olursa bu kodu araştırmacıya bildirin.",
-    fail_instr: "Bazı kayıtlar gönderilemedi. Lütfen aşağıdaki dosyaları indirip araştırmacıya gönderin.",
+    fail_instr: "Bazı dosyalar gönderilemedi. Wi-Fi bağlantınızı kontrol edip “다시 보내기” düğmesine basın. Yine gönderilemezse aşağıdaki dosyaları indirip araştırmacıya gönderin.",
+    sending_title: "Dosyalar gönderiliyor. Lütfen bu sayfayı kapatmayın.", retry_send: "Yeniden gönder",
     next: "İleri", start: "Başla", cont: "Devam", rec3: "Kaydı başlat (3 sn)", mic_ok: "Evet, net duyuluyor", redo: "Yeniden kaydet",
     select: "Seçiniz", female: "Kadın", male: "Erkek", other_gender: "Diğer / belirtmek istemiyorum", none: "Yok",
     mic_preparing: "Mikrofon hazırlanıyor…", fill_all: "Lütfen tüm alanları doldurun.",
     mic_unavail: "Mikrofon kullanılamıyor. Telefon ayarlarından bu tarayıcıya mikrofon izni verin, sonra sayfayı yenileyin.",
     recording: "Kaydediliyor", sending: "Dosyalar gönderiliyor, lütfen pencereyi kapatmayın.", sent: "Tüm dosyalar gönderildi. Pencereyi kapatabilirsiniz.",
     fam_all: "Lütfen her kelime için yanıt verin.", practice: "Alıştırma",
-    fam_know: "Anlamını biliyorum", fam_seen: "Gördüm ama anlamını bilmiyorum", fam_never: "Hiç görmedim",
+    fam_know: "Anlamını biliyordum", fam_seen: "Görmüştüm ama anlamını bilmiyordum", fam_never: "İlk kez bu deneyde gördüm",
   },
 };
 
@@ -754,7 +776,7 @@ const GLOSS = {
 
 const $ = id => document.getElementById(id);
 const state = { pid: null, meta: null, lang: "en", fam: {}, extras: [], mic: { attempts: 0 }, interrupted: false,
-  resumes: 0, resuming: false, pausedThis: false, order: [], idx: 0, phase: "practice",
+  resumes: 0, resuming: false, pausedThis: false, sending: false, order: [], idx: 0, phase: "practice",
   blobs: [], failed: [], redoCount: 0, recStart: 0, log: [] };
 
 function show(id) {
@@ -894,6 +916,7 @@ function meterLoop() {
     if ($("s-mic").classList.contains("active")) {
       silentFrames = peak < 2 ? silentFrames + 1 : 0;
       $("mic-nosignal").style.display = silentFrames > 180 ? "block" : "none";
+      if (silentFrames > 180) $("mic-picker").style.display = "block";   // 한 번 나타난 목록은 계속 보여 줌
     }
     audio.raf = requestAnimationFrame(tick);
   };
@@ -959,7 +982,7 @@ function saveProgress() {
 function loadProgress() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (!s || !s.pid || !Array.isArray(s.order) || !(s.idx < s.order.length)) return null;
+    if (!s || !s.pid || !Array.isArray(s.order) || !(s.idx <= s.order.length)) return null;
     if (Date.now() - s.saved > RESUME_HOURS * 3600000) return null;
     if (!s.order.every(o => STIMULI.some(x => x.id === o[0]))) return null;   // 자극 목록이 바뀌었으면 쓰지 않음
     return s;
@@ -969,15 +992,25 @@ function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) 
 // 이어서 한 녹음의 파일 이름에 붙는 표시 (처음 접속분은 표시 없음, 두 번째 접속부터 _part2, _part3 …)
 function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; }
 
-// 참여 코드: "P" + 월일 + 무작위 5자 (예: P1207K7QFM). 참여자가 직접 적지 않고 자동으로 부여됨.
-// 주소 끝에 ?pid=L01 처럼 붙여 보내면 그 값을 참여 코드로 씁니다.
-function makePid() {
-  const d = new Date(), two = n => String(n).padStart(2, "0"), abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// 참여 코드. 참여자가 직접 적지 않고 설문 응답으로 자동으로 만들어지며, 모든 파일 이름의 맨 앞에 붙습니다.
+//   형식: 언어-성별나이-TOPIK-무작위5자   예) ZH-F23-T4-K7QFM  (중국어 화면, 여성 23세, TOPIK 4급)
+//   언어: 고른 화면 언어(ZH, VI, EN, FR, RU, TR). 한국어 모어 화자는 KOR, '한국어만'을 고른 그 밖의 참여자는 ETC
+//   성별: F, M, X    TOPIK: T0(없음)~T6, 한국어 모어 화자는 TN
+//   끝의 무작위 5자는 조건이 같은 참여자끼리 코드가 겹치지 않게 하는 부분입니다.
+// 주소 끝에 ?pid=L01 처럼 붙여 보내면 자동 코드 대신 그 값을 씁니다.
+function randCode() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let r = "";
   for (let i = 0; i < 5; i++) r += abc[Math.floor(Math.random() * abc.length)];
-  return "P" + two(d.getMonth() + 1) + two(d.getDate()) + r;
+  return r;
 }
-const AUTO_PID = (new URLSearchParams(location.search).get("pid") || "").replace(/[^A-Za-z0-9_-]/g, "") || makePid();
+const URL_PID = (new URLSearchParams(location.search).get("pid") || "").replace(/[^A-Za-z0-9_-]/g, "");
+const RAND_CODE = randCode();
+function participantLabel(meta, native) {
+  const lang = native ? "KOR" : state.lang === "ko" ? "ETC" : state.lang.toUpperCase();
+  const topik = native ? "TN" : "T" + (meta.topik === "" ? "X" : meta.topik);
+  return `${lang}-${meta.gender || "X"}${String(meta.age).replace(/[^0-9]/g, "")}-${topik}`;
+}
 
 function isPhone() {
   return /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
@@ -1028,35 +1061,62 @@ function blobToBase64(blob) {
   });
 }
 
-async function post(payload, tries = 3) {
+// 한 번의 전송. 네트워크 오류나 서버 오류가 나면 UPLOAD_RETRY_MS 간격으로 다시 시도함.
+// quick이 true이면 다시 시도하지 않고 한 번만 보냄 (끝 화면의 재전송에서 사용).
+async function post(payload, quick) {
   if (!UPLOAD_URL) throw new Error("no-url");
-  for (let t = 1; t <= tries; t++) {
+  const waits = quick ? [] : UPLOAD_RETRY_MS;
+  let lastErr;
+  for (let t = 0; t <= waits.length; t++) {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), UPLOAD_TIMEOUT_MS) : null;
     try {
-      const r = await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify(payload) });
-      const j = await r.json();
+      const r = await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
+      let j;
+      try { j = await r.json(); } catch (e) { throw new Error("서버 응답을 읽을 수 없음 (HTTP " + r.status + ")"); }
       if (j && j.ok) return j;
-      throw new Error(j && j.error || "server");
+      throw new Error("서버 오류: " + (j && j.error || "알 수 없음"));
     } catch (e) {
-      if (t === tries) throw e;
-      await new Promise(r => setTimeout(r, 1500 * t));
+      lastErr = e;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
+    if (t < waits.length) await new Promise(r => setTimeout(r, waits[t]));
   }
+  throw lastErr;
 }
 
-const uploads = [];   // 진행 중인 업로드 Promise 목록
+// 파일은 대기열에 넣어 UPLOAD_PARALLEL개씩 차례로 보냄
+const uploads = [];   // 전송이 끝나기를 기다릴 때 쓰는 Promise 목록
+const upQueue = [];   // 전송을 기다리는 파일
+let upActive = 0;     // 지금 보내고 있는 파일 수
+function uploadsLeft() { return upQueue.length + upActive; }
 
-function queueUpload(rec) {
-  const p = (async () => {
-    try {
-      const b64 = await blobToBase64(rec.blob);
-      await post({ type: "audio", pid: state.pid, filename: rec.filename, data: b64, meta: rec.meta });
-      rec.uploaded = true;
-    } catch (e) {
-      rec.uploaded = false; rec.error = String(e);
-      state.failed.push(rec);
-    }
-  })();
-  uploads.push(p);
+async function sendRec(rec, quick) {
+  try {
+    const b64 = await blobToBase64(rec.blob);
+    await post({ type: "audio", pid: state.pid, filename: rec.filename, data: b64, meta: rec.meta }, quick);
+    rec.uploaded = true; rec.error = "";
+    const i = state.failed.indexOf(rec);
+    if (i >= 0) state.failed.splice(i, 1);
+  } catch (e) {
+    rec.uploaded = false; rec.error = String(e && e.message || e);
+    if (!state.failed.includes(rec)) state.failed.push(rec);
+  }
+}
+function pumpUploads() {
+  while (upActive < UPLOAD_PARALLEL && upQueue.length) {
+    const job = upQueue.shift();
+    upActive++;
+    sendRec(job.rec, job.quick).then(() => { upActive--; job.resolve(); updateSendStatus(); pumpUploads(); });
+  }
+}
+function queueUpload(rec, quick) {
+  uploads.push(new Promise(resolve => { upQueue.push({ rec, quick: quick === true, resolve }); }));
+  pumpUploads();
+}
+function updateSendStatus() {
+  if (state.sending) $("done-status").textContent = `${bi("sending")} (${uploadsLeft()})`;
 }
 
 /* ---------- 화면 0: 언어 선택 ---------- */
@@ -1105,6 +1165,10 @@ if (savedSession) {
 }
 $("b-restart").onclick = () => { clearProgress(); location.reload(); };
 $("b-resume").onclick = async () => {
+  if (savedSession.idx >= savedSession.order.length) {   // 녹음은 모두 끝났고 단어 확인만 남은 경우: 마이크 없이 바로 단어 확인으로
+    state.pid = savedSession.pid; state.phase = "main"; state.resumes = (savedSession.resumes || 0) + 1;
+    afterMain(); return;
+  }
   ensureContext(); keepAwake();
   $("b-resume").disabled = true; $("resume-err").style.display = "none";
   try {
@@ -1131,7 +1195,7 @@ $("b-intro").onclick = () => {
 
 /* ---------- 화면 2: 배경 설문 ---------- */
 $("b-bg").onclick = async () => {
-  const pid = AUTO_PID;   // 참여 코드는 자동으로 부여됨 (파일명과 녹음 메타 정보에는 이 코드만 쓰임)
+  let pid = URL_PID;   // 주소에 ?pid=가 있으면 그 값, 없으면 설문 확인 뒤 아래에서 자동으로 만듦
   const name = $("q-name").value.trim(), contact = $("q-contact").value.trim();
   const meta = {
     pid, name, contact, l1: $("q-l1").value.trim(), home: $("q-home").value.trim(), dialect: $("q-dialect").value.trim(), age: $("q-age").value, gender: $("q-gender").value,
@@ -1148,6 +1212,8 @@ $("b-bg").onclick = async () => {
     err.textContent = bi("fill_all"); err.style.display = "block"; return;
   }
   err.style.display = "none";
+  if (!pid) pid = participantLabel(meta, native) + "-" + RAND_CODE;   // 예: ZH-F23-T4-K7QFM
+  meta.pid = pid;
   state.pid = pid; state.meta = meta;
   ensureContext();
   keepAwake();
@@ -1163,9 +1229,11 @@ $("b-bg").onclick = async () => {
   meta.phone = isPhone() ? 1 : 0;
   meta.mic_label = micLabel();
   post({ type: "meta", pid, meta }).catch(() => {});   // 설문은 실패해도 진행
-  // 이름과 연락처를 참여 코드와 짝지은 파일을 따로 올림 (연락용 대응표)
-  const crec = { blob: new Blob(["﻿pid,name,contact\n" + [pid, name, contact].map(csvCell).join(",")], { type: "text/csv" }),
-    filename: `${pid}_contact.csv`, meta: { pid, trial: 0, id: "contact", cond: "contact", sentence: "" } };
+  // 참여자 정보 전체(참여 코드, 이름, 연락처, 설문 응답)를 한 줄짜리 CSV 파일로 올림.
+  // 모든 참여자의 파일이 같은 열 구성을 가지므로 그대로 이어 붙이면 하나의 표가 됩니다.
+  const pkeys = Object.keys(meta);
+  const crec = { blob: new Blob(["﻿" + pkeys.join(",") + "\n" + pkeys.map(k => csvCell(meta[k])).join(",")], { type: "text/csv" }),
+    filename: `${pid}_participant.csv`, meta: { pid, trial: 0, id: "participant", cond: "participant", sentence: "" } };
   state.extras.push(crec);
   queueUpload(crec);
   audio.meterEl = $("mic-meter");
@@ -1220,13 +1288,15 @@ $("b-mic-ok").onclick = () => {
 /* ---------- 화면 3-1·3-2: 사전 어휘 확인, 단어 익히기 ---------- */
 const FAM_OPTS = [ { v: 2, key: "fam_know" }, { v: 1, key: "fam_seen" }, { v: 0, key: "fam_never" } ];
 
+// 마이크 점검 뒤: (설정에 따라 단어 익히기) → 연습
 function afterMic() {
-  if (FAMILIARITY_CHECK && TARGETS.length) { buildFam(); show("s-fam"); }
-  else afterFam();
-}
-function afterFam() {
   if (PRETRAINING && TARGETS.length) { buildLearn(); show("s-learn"); }
   else beginPhase("practice");
+}
+// 본 녹음이 모두 끝난 뒤: 단어 확인(친숙도 조사) → 종료
+function afterMain() {
+  if (FAMILIARITY_CHECK && TARGETS.length) { buildFam(); show("s-fam"); }
+  else finishAll();
 }
 
 function buildFam() {
@@ -1259,16 +1329,17 @@ $("b-fam").onclick = () => {
   }
   $("fam-err").style.display = "none";
   state.fam = fam;
-  // 응답을 참여자별 CSV 파일로 올림 (known: 2 = 뜻을 안다, 1 = 본 적 있음, 0 = 처음 봄).
-  // 같은 값이 각 녹음의 meta.known에도 들어갑니다.
+  // 응답을 참여자별 CSV 파일로 올림 (known: 2 = 뜻을 알고 있었다, 1 = 본 적은 있었다, 0 = 이 실험에서 처음 봤다).
+  // 녹음이 끝난 뒤에 받는 응답이므로 녹음별 메타 정보에는 들어가지 않습니다.
+  // 분석할 때 참여 코드(pid)와 단어 id로 이 파일과 녹음 자료를 합치세요.
   const rows = ["pid,id,target,pair,place,coda,known"].concat(
     TARGETS.map(s => [state.pid, s.id, s.target, s.pair, s.place || "", s.coda || "", fam[s.id]].join(",")));
   const rec = { blob: new Blob(["﻿" + rows.join("\n")], { type: "text/csv" }),
     filename: `${state.pid}_familiarity.csv`,
-    meta: { pid: state.pid, trial: 0, id: "familiarity", cond: "familiarity", sentence: "", familiarity: fam } };
+    meta: { pid: state.pid, trial: 0, id: "familiarity", cond: "familiarity", sentence: "", familiarity: JSON.stringify(fam) } };
   state.extras.push(rec);
   queueUpload(rec);
-  afterFam();
+  finishAll();
 };
 
 function buildLearn() {
@@ -1331,7 +1402,7 @@ function finishTrial(redo, timeout) {
   const filename = `${state.pid}_${tag}${pad(trialNo)}_${s.id}${s.rep && REPEATS > 1 ? "_r" + s.rep : ""}${redo ? "_attempt" + attempt + "_discarded" : ""}.wav`;
   const rec = { blob, filename, meta: { pid: state.pid, phase: state.phase, trial: trialNo, id: s.id, cond: s.cond,
     target: s.target, sentence: sentenceOf(s), rep: s.rep || 0, block: s.block || 0,
-    pair: s.pair || "", place: s.place || "", coda: s.coda || "", known: s.id in state.fam ? state.fam[s.id] : "", attempt, discarded: redo ? 1 : 0, timeout: timeout ? 1 : 0, dur_ms: dur,
+    pair: s.pair || "", place: s.place || "", coda: s.coda || "", attempt, discarded: redo ? 1 : 0, timeout: timeout ? 1 : 0, dur_ms: dur,
     wav_ms: wavMs, interrupted: state.interrupted ? 1 : 0, part: state.resumes + 1, paused: state.pausedThis ? 1 : 0,
     time: new Date().toISOString() } };
   state.blobs.push(rec);
@@ -1352,7 +1423,7 @@ function finishTrial(redo, timeout) {
     runTrial(); return;
   }
   if (state.phase === "practice") { $("n-main").textContent = STIMULI.length * REPEATS; show("s-break"); return; }
-  finishAll();
+  afterMain();
 }
 
 $("b-next").onclick = () => finishTrial(false, false);
@@ -1369,34 +1440,73 @@ $("b-pause").onclick = () => {
 };
 
 /* ---------- 화면 6: 완료 ---------- */
+// 전송 중에는 "닫지 마세요" 제목을, 전송이 끝나면 "모두 끝났습니다" 제목을 보여 줌
+function setDoneView(sending) {
+  $("done-sending").style.display = sending ? "block" : "none";
+  $("done-finished").style.display = sending ? "none" : "block";
+}
+
+function showSendResult() {
+  state.sending = false;
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} }
+  setDoneView(false);
+  const box = $("fail-links");
+  box.innerHTML = "";
+  if (state.failed.length === 0 && UPLOAD_URL) {
+    $("done-status").textContent = bi("sent");
+    $("done-fail").style.display = "none";
+    return;
+  }
+  $("done-status").textContent = "";
+  const list = UPLOAD_URL ? state.failed : state.extras.concat(state.blobs);
+  list.forEach(rec => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(rec.blob); a.download = rec.filename; a.textContent = rec.filename;
+    box.appendChild(a);
+  });
+  // 실패 원인(연구자 확인용)
+  const reasons = [...new Set(state.failed.map(r => r.error).filter(Boolean))].slice(0, 3);
+  $("fail-reason").textContent = UPLOAD_URL ? `${state.failed.length}개 실패` + (reasons.length ? " · " + reasons.join(" · ") : "") : "";
+  $("b-resend").style.display = UPLOAD_URL ? "" : "none";
+  $("done-fail").style.display = "block";
+}
+
+// 대기 중인 파일이 모두 끝나기를 기다린 뒤, 실패한 파일을 한 번 더 보내고 결과를 보여 줌
+async function sendAll() {
+  state.sending = true;
+  keepAwake();                       // 전송이 끝날 때까지 화면이 꺼지지 않게 함
+  setDoneView(true);
+  $("done-fail").style.display = "none";
+  updateSendStatus();
+  await Promise.all(uploads);
+  if (state.failed.length && UPLOAD_URL) {
+    state.failed.slice().forEach(rec => queueUpload(rec, true));
+    updateSendStatus();
+    await Promise.all(uploads);
+  }
+  showSendResult();
+}
+
 async function finishAll() {
   show("s-done");
   clearProgress();
   $("done-pid").textContent = state.pid;
   cancelAnimationFrame(audio.raf);
   if (audio.stream) audio.stream.getTracks().forEach(t => t.stop());
-  if (wakeLock) { try { wakeLock.release(); } catch (e) {} }
-  $("done-status").textContent = bi("sending");
-  await Promise.all(uploads);
-  try { await post({ type: "done", pid: state.pid, n: state.blobs.length, failed: state.failed.map(f => f.filename), familiarity: state.fam }); } catch (e) {}
-  if (state.failed.length === 0 && UPLOAD_URL) {
-    $("done-status").textContent = bi("sent");
-    return;
-  }
-  $("done-status").textContent = "";
-  const list = UPLOAD_URL ? state.failed : state.extras.concat(state.blobs);
-  const box = $("fail-links");
-  list.forEach(rec => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(rec.blob); a.download = rec.filename; a.textContent = rec.filename;
-    box.appendChild(a);
-  });
-  $("done-fail").style.display = "block";
+  await sendAll();
+  post({ type: "done", pid: state.pid, n: state.blobs.length, failed: state.failed.map(f => f.filename),
+    errors: [...new Set(state.failed.map(r => r.error).filter(Boolean))].join(" | "), familiarity: JSON.stringify(state.fam) }).catch(() => {});
 }
 
-// 실험 도중 실수로 닫는 것 방지
+// 끝 화면의 '다시 보내기'
+$("b-resend").onclick = async () => {
+  state.failed.slice().forEach(rec => queueUpload(rec, true));
+  await sendAll();
+};
+
+// 실험 도중이나 파일 전송 중에 실수로 닫는 것 방지
 window.addEventListener("beforeunload", e => {
-  if (state.pid && !$("s-done").classList.contains("active")) { e.preventDefault(); e.returnValue = ""; }
+  if (state.pid && (state.sending || !$("s-done").classList.contains("active"))) { e.preventDefault(); e.returnValue = ""; }
 });
 </script>
 </body>
