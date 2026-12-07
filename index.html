@@ -25,7 +25,15 @@
   h1 { font-size: 26px; font-weight: 700; margin: 0 0 8px; }
   h2 { font-size: 22px; font-weight: 700; margin: 0 0 16px; }
   p { margin: 0 0 14px; }
-  .en { color: var(--muted); font-size: 15px; }
+  /* .en: 선택한 언어로 보이는 보조 문구 */
+  .en { color: var(--muted); font-size: 15px;
+    font-family: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+  .en:empty { display: none; }
+  /* 번역문은 한국어 문장 옆에 붙이지 않고 다음 줄에 따로 보여 줌 */
+  span.en[data-i18n]:not(:empty) { display: block; margin-top: 2px; font-weight: 400; }
+  .langs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .langs button { min-width: 150px; }
+  button.langback { padding: 6px 14px; font-size: 14px; margin-bottom: 24px; }
   .screen { display: none; }
   .screen.active { display: block; }
   button { font: inherit; font-weight: 500; border: 0; border-radius: 8px; padding: 14px 26px;
@@ -40,7 +48,7 @@
   .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; }
   .check input { margin-top: 8px; }
   .progress { color: var(--muted); font-size: 15px; margin-bottom: 40px; }
-  .stimulus { font-size: 40px; line-height: 1.5; font-weight: 500; text-align: center;
+  .stimulus { font-size: clamp(26px, 8.5vw, 40px); line-height: 1.5; font-weight: 500; text-align: center;
     margin: 56px 0 48px; word-break: keep-all; }
   .recbar { display: flex; align-items: center; gap: 14px; justify-content: center; margin-bottom: 32px; }
   .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
@@ -57,122 +65,222 @@
   li { margin-bottom: 6px; }
   audio { width: 100%; margin-top: 16px; }
   .fails a { display: block; margin: 6px 0; }
+  .famrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .famword { font-size: 28px; font-weight: 500; width: 72px; }
+  .famopts { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 16px; }
+  .famopts label { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .card { border: 1.5px solid var(--line); border-radius: 8px; padding: 14px 16px; background: #fff; }
+  .card .w { font-size: 30px; font-weight: 500; }
+  .card .g { font-size: 15px; color: var(--muted); }
+  .card img { max-width: 100%; border-radius: 6px; margin-top: 8px; }
+  /* 휴대전화 화면 */
+  @media (max-width: 600px) {
+    body { font-size: 17px; }
+    main { padding: 28px 18px 72px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 20px; }
+    .row button { flex: 1 1 100%; padding: 16px 20px; }
+    .langs button { flex: 1 1 45%; min-width: 0; }
+    .stimulus { margin: 40px 0 36px; }
+    .progress { margin-bottom: 24px; }
+    .famword { width: 56px; }
+    .meter { width: 160px; }
+  }
 </style>
 </head>
 <body>
 <main>
 
-<!-- 1. 안내 및 동의 -->
-<section class="screen active" id="s-intro">
+<!-- 0. 언어 선택 -->
+<section class="screen active" id="s-lang">
   <h1>한국어 발음 녹음 실험</h1>
-  <p class="en">Korean pronunciation recording experiment</p>
-  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 15분입니다.</p>
-  <p class="en">You will read Korean sentences aloud. The whole session takes about 15 minutes.</p>
+  <p>안내문을 함께 볼 언어를 고르세요.</p>
+  <p class="en">请选择语言 · Chọn ngôn ngữ · Choose your language · Choisissez votre langue · Выберите язык · Dil seçin</p>
+  <div class="langs" id="lang-list"></div>
+</section>
+
+<!-- 이어서 하기: 본 녹음 도중에 페이지가 닫혔다가 다시 열렸을 때만 보임 -->
+<section class="screen" id="s-resume">
+  <h2>이어서 하기 <span class="en" data-i18n="resume_title"></span></h2>
+  <p>이 휴대전화에 이전에 하던 녹음이 저장되어 있습니다. 멈춘 곳부터 이어서 할 수 있습니다. 이어서 하기 전에 마이크를 다시 확인합니다.</p>
+  <p class="en" data-i18n="resume_instr"></p>
+  <p class="status" id="resume-progress" style="text-align:left"></p>
+  <p class="notice err" id="resume-err" style="display:none"></p>
+  <div class="row">
+    <button id="b-resume" data-bi="resume_yes">이어서 하기</button>
+    <button class="secondary" id="b-restart" data-bi="resume_no">처음부터 다시</button>
+  </div>
+</section>
+
+<!-- 1. 안내 및 동의 -->
+<section class="screen" id="s-intro">
+  <button class="secondary langback" data-langback>← 언어 선택 (Language)</button>
+  <h1>한국어 발음 녹음 실험</h1>
+  <p class="en" data-i18n="title_sub"></p>
+  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 30분입니다.</p>
+  <p class="en" data-i18n="intro_1"></p>
+  <p class="notice err" id="not-phone" style="display:none">이 실험은 스마트폰으로 참여해야 합니다. 휴대전화에서 이 페이지를 열어 주세요. <span class="en" data-i18n="not_phone"></span></p>
   <div class="notice">
     <p><strong>시작 전에 확인해 주세요</strong></p>
     <ul>
-      <li>조용한 방에서 혼자 참여해 주세요. <span class="en">Take part alone in a quiet room.</span></li>
-      <li>이어폰이나 헤드셋의 마이크를 사용하면 더 좋습니다. <span class="en">An earphone or headset microphone is best.</span></li>
-      <li>컴퓨터의 Chrome 또는 Firefox 브라우저를 권장합니다. <span class="en">Use Chrome or Firefox on a computer.</span></li>
-      <li>브라우저가 마이크 사용을 물어보면 <strong>허용</strong>을 눌러 주세요. <span class="en">Click Allow when the browser asks for the microphone.</span></li>
+      <li>본인의 스마트폰으로 참여해 주세요. 컴퓨터나 태블릿은 사용하지 않습니다. <span class="en" data-i18n="chk_phone"></span></li>
+      <li>블루투스 이어폰과 스피커의 연결을 끊고, 휴대전화 자체의 마이크를 사용해 주세요. <span class="en" data-i18n="chk_bt"></span></li>
+      <li>와이파이에 연결해 주세요. 녹음 파일을 보내는 데 데이터가 많이 쓰입니다. <span class="en" data-i18n="chk_wifi"></span></li>
+      <li>전화나 알림이 녹음을 방해하지 않도록 방해 금지 모드를 켜 주세요. <span class="en" data-i18n="chk_dnd"></span></li>
+      <li>조용한 방에서 혼자 참여해 주세요. <span class="en" data-i18n="chk_quiet"></span></li>
+      <li>브라우저가 마이크 사용을 물어보면 <strong>허용</strong>을 눌러 주세요. <span class="en" data-i18n="chk_allow"></span></li>
     </ul>
   </div>
-  <p id="consent-text">녹음된 음성은 연구 목적으로만 사용되며, 이름 대신 번호로 저장됩니다. 참여는 자발적이며 언제든지 중단할 수 있고, 참여 여부는 성적과 관계가 없습니다.</p>
-  <p class="en">Recordings are used only for research and stored under a number, not your name. Participation is voluntary, you may stop at any time, and it has no effect on your grades.</p>
+  <p id="consent-text">녹음 파일은 이름이 아닌 참여 코드로 저장되며 연구 목적으로만 사용됩니다. 이름과 연락처는 이 연구와 관련해 연락할 때에만 사용하며, 연구가 끝나면 삭제합니다. 참여는 자발적이며 언제든지 중단할 수 있고, 참여 여부는 성적과 관계가 없습니다.</p>
+  <p class="en" data-i18n="consent"></p>
   <div class="check">
     <input type="checkbox" id="consent">
-    <label for="consent" style="margin:0">위 내용을 읽었고 참여에 동의합니다. <span class="en">I have read the above and agree to take part.</span></label>
+    <label for="consent" style="margin:0">위 내용을 읽었고 참여에 동의합니다. <span class="en" data-i18n="agree"></span></label>
   </div>
-  <div class="row"><button id="b-intro" disabled>다음</button></div>
+  <div class="row"><button id="b-intro" data-bi="next" disabled>다음</button></div>
 </section>
 
 <!-- 2. 배경 설문 -->
 <section class="screen" id="s-bg">
-  <h2>참여자 정보 <span class="en">About you</span></h2>
-  <label>참여자 번호 <span class="en">Participant ID</span></label>
-  <input type="text" id="q-pid" placeholder="예: P01">
-  <label>모어 <span class="en">Native language</span></label>
+  <button class="secondary langback" data-langback>← 언어 선택 (Language)</button>
+  <h2>참여자 정보 <span class="en" data-i18n="bg_title"></span></h2>
+  <label>이름 <span class="en" data-i18n="q_name"></span></label>
+  <input type="text" id="q-name" autocomplete="name">
+  <label>연락처 (이메일 또는 카카오톡 아이디) <span class="en" data-i18n="q_contact"></span></label>
+  <input type="text" id="q-contact">
+  <p class="en" data-i18n="q_contact_note" style="margin-top:6px"></p>
+  <label>모어 <span class="en" data-i18n="q_l1"></span></label>
   <input type="text" id="q-l1">
-  <label>나이 <span class="en">Age</span></label>
+  <label>출신 지역 (나라, 지역·도시) <span class="en" data-i18n="q_home"></span></label>
+  <input type="text" id="q-home">
+  <label>집에서 쓰는 말·방언 <span class="en" data-i18n="q_dialect"></span></label>
+  <input type="text" id="q-dialect">
+  <label>나이 <span class="en" data-i18n="q_age"></span></label>
   <input type="number" id="q-age" min="15" max="90">
-  <label>성별 <span class="en">Gender</span></label>
+  <label>성별 <span class="en" data-i18n="q_gender"></span></label>
   <select id="q-gender">
-    <option value="">선택 / Select</option>
-    <option value="F">여성 / Female</option>
-    <option value="M">남성 / Male</option>
-    <option value="X">기타·응답 안 함 / Other, prefer not to say</option>
+    <option value="" data-bi="select">선택</option>
+    <option value="F" data-bi="female">여성</option>
+    <option value="M" data-bi="male">남성</option>
+    <option value="X" data-bi="other_gender">기타·응답 안 함</option>
   </select>
-  <label>한국어 학습 기간 (개월) <span class="en">Months of Korean study</span></label>
+  <!-- '한국어만'을 고른 참여자에게만 보이는 확인란. 표시하면 아래 학습자용 문항 세 개가 사라짐 -->
+  <div class="check" id="native-box" style="display:none">
+    <input type="checkbox" id="q-native">
+    <label for="q-native" style="margin:0">한국어가 모어입니다. (표시하면 한국어 학습 기간, 한국 거주 기간, TOPIK 급수 문항은 묻지 않습니다.)</label>
+  </div>
+  <div id="learner-only">
+  <label>한국어 학습 기간 (개월)<span class="en" data-i18n="q_study"></span></label>
   <input type="number" id="q-study" min="0">
-  <label>한국 거주 기간 (개월) <span class="en">Months living in Korea</span></label>
+  <label>한국 거주 기간 (개월) <span class="en" data-i18n="q_stay"></span></label>
   <input type="number" id="q-stay" min="0">
-  <label>TOPIK 급수 <span class="en">TOPIK level</span></label>
+  <label>TOPIK 급수 <span class="en" data-i18n="q_topik"></span></label>
   <select id="q-topik">
-    <option value="">선택 / Select</option>
-    <option value="0">없음 / None</option>
+    <option value="" data-bi="select">선택</option>
+    <option value="0" data-bi="none">없음</option>
     <option value="1">1급</option><option value="2">2급</option><option value="3">3급</option>
     <option value="4">4급</option><option value="5">5급</option><option value="6">6급</option>
   </select>
-  <label>한국어 외에 배운 외국어 <span class="en">Other foreign languages you have learned</span></label>
+  </div>
+  <label>한국어 외에 배운 외국어 <span class="en" data-i18n="q_other"></span></label>
   <input type="text" id="q-other">
   <p class="notice" id="bg-err" style="display:none"></p>
-  <div class="row"><button id="b-bg">다음</button></div>
+  <div class="row"><button id="b-bg" data-bi="next">다음</button></div>
 </section>
 
 <!-- 3. 마이크 점검 -->
 <section class="screen" id="s-mic">
-  <h2>마이크 확인 <span class="en">Microphone check</span></h2>
+  <h2>마이크 확인 <span class="en" data-i18n="mic_title"></span></h2>
   <p>버튼을 누르고 3초 동안 <strong>"안녕하세요, 저는 학생입니다"</strong>라고 말해 주세요. 그 다음 녹음을 들어 보세요.</p>
-  <p class="en">Press the button and say the sentence above for 3 seconds. Then listen to the recording.</p>
-  <label for="mic-select">사용할 마이크 <span class="en">Microphone to use</span></label>
+  <p class="en" data-i18n="mic_instr"></p>
+  <p>휴대전화를 손에 들거나 책상에 세워 입에서 30cm쯤 떨어뜨리고, 끝날 때까지 같은 거리를 유지해 주세요. 마이크를 손으로 가리지 마세요.</p>
+  <p class="en" data-i18n="chk_hold"></p>
+  <label for="mic-select">사용할 마이크 <span class="en" data-i18n="mic_select"></span></label>
   <select id="mic-select"></select>
   <p class="status" id="mic-info" style="text-align:left"></p>
   <div class="recbar" style="margin-top:24px"><span class="dot" id="mic-dot"></span><div class="meter"><div id="mic-meter"></div></div></div>
   <p class="status" id="mic-status"></p>
-  <p class="notice err" id="mic-nosignal" style="display:none">말하고 있는데 초록 막대가 움직이지 않으면 위 목록에서 다른 마이크를 골라 보세요. <span class="en">If the green bar does not move while you speak, choose a different microphone above.</span></p>
+  <p class="notice err" id="mic-nosignal" style="display:none">말하고 있는데 초록 막대가 움직이지 않으면 위 목록에서 다른 마이크를 골라 보세요. <span class="en" data-i18n="mic_nosignal"></span></p>
   <div class="row">
-    <button id="b-mic-rec">녹음 시작 (3초)</button>
+    <button id="b-mic-rec" data-bi="rec3">녹음 시작 (3초)</button>
   </div>
   <div id="mic-result" style="display:none">
     <audio id="mic-audio" controls></audio>
-    <p style="margin-top:16px">본인의 목소리가 또렷하게 들립니까? <span class="en">Can you hear your voice clearly?</span></p>
+    <p class="notice err" id="w-bt" style="display:none">블루투스 마이크를 사용하고 있는 것 같습니다. 블루투스 연결을 끊은 뒤 다시 녹음해 주세요. <span class="en" data-i18n="warn_bt"></span></p>
+    <p class="notice err" id="w-noise" style="display:none">주변 소음이 큽니다. 더 조용한 곳으로 옮기거나 선풍기, 음악, TV를 끈 뒤 다시 녹음해 주세요. <span class="en" data-i18n="warn_noise"></span></p>
+    <p class="notice err" id="w-quiet" style="display:none">목소리가 너무 작게 녹음됩니다. 휴대전화를 조금 더 가까이 하고 평소 크기로 말한 뒤 다시 녹음해 주세요. <span class="en" data-i18n="warn_quiet"></span></p>
+    <p class="notice err" id="w-loud" style="display:none">소리가 너무 커서 찌그러집니다. 휴대전화를 조금 더 멀리 한 뒤 다시 녹음해 주세요. <span class="en" data-i18n="warn_loud"></span></p>
+    <p style="margin-top:16px">본인의 목소리가 또렷하게 들립니까? <span class="en" data-i18n="mic_clear"></span></p>
     <div class="row">
-      <button id="b-mic-ok">네, 잘 들립니다</button>
-      <button class="secondary" id="b-mic-again">다시 녹음</button>
+      <button id="b-mic-ok" data-bi="mic_ok">네, 잘 들립니다</button>
+      <button class="secondary" id="b-mic-again" data-bi="redo">다시 녹음</button>
     </div>
   </div>
+</section>
+
+<!-- 3-1. 사전 어휘 확인 (단어 익히기보다 먼저) -->
+<section class="screen" id="s-fam">
+  <h2>단어 확인 <span class="en" data-i18n="fam_title"></span></h2>
+  <p>아래 단어를 얼마나 알고 있는지 표시해 주세요. 시험이 아닙니다. 사전을 찾지 말고 지금 아는 대로 고르세요.</p>
+  <p class="en" data-i18n="fam_instr"></p>
+  <div id="fam-list"></div>
+  <p class="notice err" id="fam-err" style="display:none"></p>
+  <div class="row"><button id="b-fam" data-bi="next">다음</button></div>
+</section>
+
+<!-- 3-2. 단어 익히기 (사전 학습) -->
+<section class="screen" id="s-learn">
+  <h2>단어 익히기 <span class="en" data-i18n="learn_title"></span></h2>
+  <p>실험에 나오는 단어입니다. 뜻을 천천히 읽어 보세요. 소리 내어 읽지 않아도 됩니다.</p>
+  <p class="en" data-i18n="learn_instr"></p>
+  <div id="learn-list"></div>
+  <div class="row"><button id="b-learn" data-bi="next">다음</button></div>
 </section>
 
 <!-- 4·5. 연습 및 본 시행 -->
 <section class="screen" id="s-trial">
   <p class="progress" id="trial-progress"></p>
-  <p class="center en" id="trial-hint">문장을 먼저 눈으로 읽은 다음, 소리 내어 읽으세요. 다 읽으면 <strong>다음</strong>을 누르세요.<br>Read the sentence silently first, then read it aloud. Press <strong>다음</strong> when finished.</p>
+  <p class="center en" id="trial-hint">문장을 먼저 눈으로 읽은 다음, 소리 내어 읽으세요. 다 읽으면 <strong>다음</strong>을 누르세요.<br><span data-i18n="trial_hint"></span></p>
   <div class="stimulus" id="stimulus"></div>
   <div class="recbar"><span class="dot on" id="trial-dot"></span><div class="meter"><div id="trial-meter"></div></div></div>
   <p class="status" id="trial-status"></p>
   <div class="row" style="justify-content:center">
-    <button id="b-next" disabled>다음</button>
-    <button class="secondary" id="b-redo">다시 녹음</button>
+    <button id="b-next" data-bi="next" disabled>다음</button>
+    <button class="secondary" id="b-redo" data-bi="redo">다시 녹음</button>
+    <button class="secondary" id="b-pause" data-bi="pause">잠시 쉬기</button>
   </div>
 </section>
 
 <!-- 연습 → 본 시행 사이 안내 -->
 <section class="screen" id="s-break">
-  <h2>연습이 끝났습니다 <span class="en">Practice finished</span></h2>
-  <p>지금부터 본 실험입니다. 같은 방식으로 문장을 읽어 주세요. 문장은 <span id="n-main"></span>개입니다.</p>
-  <p class="en">The main session starts now. Read the sentences the same way.</p>
-  <div class="row"><button id="b-break">시작</button></div>
+  <h2>연습이 끝났습니다 <span class="en" data-i18n="break_title"></span></h2>
+  <p>지금부터 본 실험입니다. 같은 방식으로 문장을 읽어 주세요. 문장은 <span id="n-main"></span>개이고, 중간에 쉬는 시간이 있습니다.</p>
+  <p><strong>평소 말하듯이 자연스러운 속도로 읽어 주세요.</strong></p>
+  <p class="en" data-i18n="break_instr"></p>
+  <p>중간에 페이지가 닫히더라도 이 휴대전화에서 같은 링크를 다시 열면 멈춘 곳부터 이어서 할 수 있습니다.</p>
+  <p class="en" data-i18n="resume_note"></p>
+  <div class="row"><button id="b-break" data-bi="start">시작</button></div>
+</section>
+
+<!-- 블록 사이 휴식 -->
+<section class="screen" id="s-rest">
+  <h2>잠시 쉬세요 <span class="en" data-i18n="rest_title"></span></h2>
+  <p id="rest-text"></p>
+  <p class="en" data-i18n="rest_instr"></p>
+  <div class="row"><button id="b-rest" data-bi="cont">계속</button></div>
 </section>
 
 <!-- 6. 완료 -->
 <section class="screen" id="s-done">
   <h2>모두 끝났습니다. 참여해 주셔서 감사합니다.</h2>
-  <p class="en">All done. Thank you for taking part.</p>
+  <p class="en" data-i18n="done_title"></p>
+  <p>참여 코드: <strong id="done-pid"></strong><br>문제가 있으면 이 코드를 연구자에게 알려 주세요. <span class="en" data-i18n="done_code"></span></p>
   <p class="status" id="done-status"></p>
   <div id="done-fail" style="display:none">
     <div class="notice err">
       <p>일부 녹음이 전송되지 않았습니다. 아래 파일을 내려받아 연구자에게 보내 주세요.</p>
-      <p class="en">Some recordings could not be sent. Please download the files below and send them to the researcher.</p>
+      <p class="en" data-i18n="fail_instr"></p>
       <div class="fails" id="fail-links"></div>
     </div>
   </div>
@@ -189,8 +297,9 @@
 const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbz3jQo9EegZORH2-NrMAlPvYZvylgjHDAtPsSag4ES0Ugx1s7WhdV38E1_mZM1n27Kk/exec";
 
 // 틀 문장. {단어} 자리에 목표 단어가 들어갑니다.
-// '다시'가 뒤따르므로 받침 파열음은 자음 앞 환경(불파 유지)이 됩니다.
-const FRAME = "나는 {단어} 다고 했다.";
+// 박사 연구와 같은 틀 문장입니다. 목표 단어 바로 뒤에 자음으로 시작하는 '다고'가 오므로
+// 연음이 일어나지 않고 종성 중화 환경이 유지됩니다. 단어와 '다고' 사이를 띄우려면 "난 {단어} 다고 했다."로 고치세요.
+const FRAME = "난 {단어}다고 했다.";
 
 // 연습 시행 (녹음은 되지만 파일명에 practice가 붙음)
 const PRACTICE = [
@@ -199,46 +308,453 @@ const PRACTICE = [
 ];
 
 // 본 시행 자극. id는 파일명에 쓰이므로 고유해야 하며 영문·숫자만 권장.
-// cond는 분석용 조건 표시. sentence를 직접 지정하면 FRAME 대신 그 문장을 씁니다.
+// pair: 최소대립쌍 이름 (같은 쌍의 두 단어는 연달아 나오지 않게 배치됨). pair가 있으면 목표 단어, 없으면 채움 자극.
+// place: 조음 위치, coda: 기저 종성의 발성 유형, cond: 분석용 조건 표시 (place_coda).
+// gloss: '단어 익히기' 화면에 보이는 한국어 뜻풀이 (언어별 번역은 아래 GLOSS 표). img에 그림 주소를 넣으면 함께 보입니다.
+// sentence를 직접 지정하면 FRAME 대신 그 문장을 씁니다.
 const STIMULI = [
-  // ㅢ — 어두
-  { id: "ui01", target: "의사", cond: "ui_initial" },
-  { id: "ui02", target: "의자", cond: "ui_initial" },
-  { id: "ui03", target: "의미", cond: "ui_initial" },
-  // ㅢ — 자음 뒤
-  { id: "ui04", target: "희망", cond: "ui_afterC" },
-  { id: "ui05", target: "무늬", cond: "ui_afterC" },
-  // ㅢ — 비어두
-  { id: "ui06", target: "회의", cond: "ui_noninitial" },
-  { id: "ui07", target: "주의", cond: "ui_noninitial" },
-  // ㅢ — 조사
-  { id: "ui08", target: "나의 책", cond: "ui_particle" },
-  // 받침 파열음
-  { id: "cd01", target: "책", cond: "coda_k" },
-  { id: "cd02", target: "밥", cond: "coda_p" },
-  { id: "cd03", target: "옷", cond: "coda_t" },
-  { id: "cd04", target: "부엌", cond: "coda_k" },
-  { id: "cd05", target: "꽃", cond: "coda_t" },
-  { id: "cd06", target: "입", cond: "coda_p" },
-  // 채움 자극
+  // 양순음: 평음–격음
+  { id: "ip",   target: "입", pair: "ip",  place: "labial",   coda: "plain",     cond: "labial_plain",
+    gloss: "음식을 먹고 말을 하는 곳" },
+  { id: "iph",  target: "잎", pair: "ip",  place: "labial",   coda: "aspirated", cond: "labial_aspirated",
+    gloss: "나무나 풀의 줄기에 달린 초록색 부분" },
+  { id: "jip",  target: "집", pair: "jip", place: "labial",   coda: "plain",     cond: "labial_plain",
+    gloss: "사람이 사는 곳" },
+  { id: "jiph", target: "짚", pair: "jip", place: "labial",   coda: "aspirated", cond: "labial_aspirated",
+    gloss: "벼의 알을 떨어내고 남은 줄기" },
+  // 치조음: 평음–격음
+  { id: "nat",  target: "낟", pair: "nat", place: "alveolar", coda: "plain",     cond: "alveolar_plain",
+    gloss: "곡식의 알 (낟알)" },
+  { id: "nath", target: "낱", pair: "nat", place: "alveolar", coda: "aspirated", cond: "alveolar_aspirated",
+    gloss: "하나하나 따로인 것 (낱개)" },
+  { id: "pat",  target: "받", pair: "pat", place: "alveolar", coda: "plain",     cond: "alveolar_plain",
+    gloss: "'받다'의 앞부분: 주는 것을 가지다" },
+  { id: "path", target: "밭", pair: "pat", place: "alveolar", coda: "aspirated", cond: "alveolar_aspirated",
+    gloss: "채소나 곡식을 심는 땅" },
+  // 연구개음: 평음–경음
+  { id: "nak",  target: "낙", pair: "nak", place: "velar",    coda: "plain",     cond: "velar_plain",
+    gloss: "살면서 느끼는 즐거움" },
+  { id: "nakk", target: "낚", pair: "nak", place: "velar",    coda: "tense",     cond: "velar_tense",
+    gloss: "'낚다'의 앞부분: 물고기를 잡다" },
+  { id: "pak",  target: "박", pair: "pak", place: "velar",    coda: "plain",     cond: "velar_plain",
+    gloss: "크고 둥근 열매가 열리는 식물" },
+  { id: "pakk", target: "밖", pair: "pak", place: "velar",    coda: "tense",     cond: "velar_tense",
+    gloss: "안이 아닌 쪽" },
+  // 채움 자극 (pair 없음)
   { id: "f01", target: "사람", cond: "filler" },
   { id: "f02", target: "노래", cond: "filler" },
   { id: "f03", target: "바다", cond: "filler" },
   { id: "f04", target: "우유", cond: "filler" },
+  { id: "f05", target: "머리", cond: "filler" },
+  { id: "f06", target: "구름", cond: "filler" },
 ];
 
-const REPEATS = 6;          // 각 자극 반복 횟수
+const REPEATS = 10;          // 각 자극 반복 횟수
 const RANDOMIZE = true;     // 참가자별 무작위 순서
 const MIN_REC_MS = 1000;    // 이 시간 전에는 '다음' 비활성
 const MAX_REC_MS = 30000;   // 상한, 넘으면 자동 종료
+// 본 시행은 REPEATS개의 블록으로 진행됩니다. 한 블록에 모든 자극이 한 번씩 나오고,
+// RANDOMIZE가 true이면 블록 안에서 순서를 섞되 같은 쌍의 두 단어는 연달아 나오지 않습니다.
+const BREAK_EVERY_BLOCKS = 2;     // 이 블록 수마다 휴식 화면. 0이면 휴식 없음
+const FAMILIARITY_CHECK = true;   // 사전 어휘 확인 화면 사용 여부
+const PRETRAINING = true;         // 단어 익히기(사전 학습) 화면 사용 여부
 const MAX_REDO = 1;         // 시행당 재녹음 허용 횟수
+
+// 마이크 점검 기준. 기준에 못 미치면 경고를 띄워 다시 녹음하도록 권합니다.
+// 참여를 막지는 않으며, 측정값은 참여자별 device.csv에 기록되어 나중에 자료를 선별할 때 쓸 수 있습니다.
+const MIN_SNR_DB = 20;        // 말소리와 배경 소음의 크기 차이(추정값, dB)가 이보다 작으면 '소음' 경고
+const MIN_SPEECH_DBFS = -40;  // 말소리 크기(dBFS)가 이보다 작으면 '목소리가 작다' 경고
+const CLIP_LEVEL = 0.98;      // 최대 진폭(0~1)이 이 값 이상이면 '소리가 너무 크다' 경고
+const PHONE_NOTICE = true;    // 스마트폰이 아닌 기기로 접속하면 첫 화면에 안내문 표시
+
+// 이어서 하기. 본 녹음 도중 페이지가 닫혀도 같은 기기·같은 브라우저로 다시 접속하면 멈춘 문장부터 계속할 수 있습니다.
+// 진행 상황(참여 코드, 문장 순서, 몇 번째 문장인지)만 기기에 저장하며 이름과 연락처는 저장하지 않습니다.
+const ALLOW_RESUME = true;    // false로 하면 이어서 하기를 쓰지 않음
+const RESUME_HOURS = 72;      // 이 시간이 지난 저장분은 무시하고 처음부터 시작
+
+/* =====================================================================
+   언어 (번역문은 여기서 고칠 수 있습니다)
+   ===================================================================== */
+
+// 첫 화면의 언어 선택 버튼. 주소 끝에 ?lang=zh 처럼 붙이면 언어 선택 화면을 건너뜁니다.
+// 언어를 추가하려면 LANGS, I18N, GLOSS 세 곳에 같은 코드를 넣으세요.
+const LANGS = [
+  { code: "zh", name: "中文", attr: "zh-Hans" },
+  { code: "vi", name: "Tiếng Việt", attr: "vi" },
+  { code: "en", name: "English", attr: "en" },
+  { code: "fr", name: "Français", attr: "fr" },
+  { code: "ru", name: "Русский", attr: "ru" },
+  { code: "tr", name: "Türkçe", attr: "tr" },
+  { code: "ko", name: "한국어만", attr: "ko" },   // 번역 없이 한국어만 표시 (한국인 참여자용)
+];
+
+// 한국어와 번역을 "한국어 / 번역" 형태로 함께 보여 주는 짧은 문구의 한국어 쪽
+const KO = {
+  next: "다음", start: "시작", cont: "계속", rec3: "녹음 시작 (3초)", mic_ok: "네, 잘 들립니다", redo: "다시 녹음",
+  select: "선택", female: "여성", male: "남성", other_gender: "기타·응답 안 함", none: "없음",
+  mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", recording: "녹음 중",
+  sending: "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요.", sent: "전송이 완료되었습니다. 창을 닫아도 됩니다.",
+  fam_all: "모든 단어에 답해 주세요.", practice: "연습",
+  fam_know: "뜻을 안다", fam_seen: "본 적은 있지만 뜻은 모른다", fam_never: "처음 본다",
+  pause: "잠시 쉬기", resume_yes: "이어서 하기", resume_no: "처음부터 다시",
+};
+
+const I18N = {
+  en: {
+    title_sub: "Korean pronunciation recording experiment",
+    intro_1: "You will read aloud Korean sentences shown on the screen. The whole session takes about 30 minutes.",
+    chk_quiet: "Take part alone in a quiet room.",
+    chk_allow: "Click Allow when the browser asks for the microphone.",
+    chk_phone: "Use your own smartphone, not a computer or tablet.",
+    chk_bt: "Disconnect Bluetooth earphones and speakers and use the phone's own microphone.",
+    chk_wifi: "Connect to Wi-Fi. Sending the recordings uses a lot of data.",
+    chk_dnd: "Turn on Do Not Disturb so that calls and notifications do not interrupt the recording.",
+    chk_hold: "Hold the phone, or stand it on a desk, about 30 cm from your mouth and keep the same distance until the end. Do not cover the microphone with your hand.",
+    not_phone: "This experiment is meant for smartphones. Please open this page on your phone.",
+    warn_bt: "A Bluetooth microphone seems to be in use. Disconnect it, then record again.",
+    warn_noise: "There is a lot of background noise. Move to a quieter place or turn off fans, music and TV, then record again.",
+    warn_quiet: "Your voice is too quiet. Bring the phone a little closer and speak at your normal volume, then record again.",
+    warn_loud: "The sound is too loud and distorted. Hold the phone a little farther away, then record again.",
+    consent: "Recordings are stored under a participation code, not your name, and are used only for research. Your name and contact details are used only to contact you about this study and are deleted when the study ends. Participation is voluntary, you may stop at any time, and it has no effect on your grades.",
+    agree: "I have read the above and agree to take part.",
+    bg_title: "About you", q_l1: "Native language",
+    q_name: "Name", q_contact: "Contact (e-mail or KakaoTalk ID)",
+    q_contact_note: "Used only to contact you about this study, for example if a recording needs to be redone.",
+    q_home: "Where you are from (country, region or city)",
+    q_dialect: "Languages or dialects you speak at home",
+    q_age: "Age", q_gender: "Gender", q_study: "Months of Korean study", q_stay: "Months living in Korea",
+    q_topik: "TOPIK level", q_other: "Other foreign languages you have learned",
+    mic_title: "Microphone check",
+    mic_instr: "Press the button and say the sentence above for 3 seconds. Then listen to the recording.",
+    mic_select: "Microphone to use",
+    mic_nosignal: "If the green bar does not move while you speak, choose a different microphone in the list above.",
+    mic_clear: "Can you hear your voice clearly?",
+    fam_title: "Word check",
+    fam_instr: "Mark how well you know each word. This is not a test. Please do not look anything up.",
+    learn_title: "Learn the words",
+    learn_instr: "These words appear in the experiment. Read their meanings. You do not need to read them aloud.",
+    trial_hint: "Read the sentence silently first, then read it aloud. Press “다음” when you have finished.",
+    break_title: "Practice finished",
+    break_instr: "The main session starts now. Read the sentences the same way, at your normal speed, as you usually talk. There will be short breaks.",
+    rest_title: "Take a short break",
+    rest_instr: "Rest for a moment and press the button when you are ready. Nothing is recorded during the break.",
+    resume_title: "Continue your session",
+    resume_instr: "A session you started earlier is saved on this phone. You can continue from where you stopped. The microphone will be checked again first.",
+    resume_note: "If the page closes, open the same link again on this phone and you can continue from where you stopped.",
+    pause: "Take a break",
+    resume_yes: "Continue",
+    resume_no: "Start over",
+    done_title: "All done. Thank you for taking part.",
+    done_code: "This is your participation code. If you have any problem, tell the researcher this code.",
+    fail_instr: "Some recordings could not be sent. Please download the files below and send them to the researcher.",
+    next: "Next", start: "Start", cont: "Continue", rec3: "Start recording (3 s)", mic_ok: "Yes, it is clear", redo: "Record again",
+    select: "Select", female: "Female", male: "Male", other_gender: "Other / prefer not to say", none: "None",
+    mic_preparing: "Preparing the microphone…", fill_all: "Please fill in every field.",
+    mic_unavail: "Microphone unavailable. Allow the microphone for this browser in your phone's settings, then reload the page.",
+    recording: "Recording", sending: "Sending files, please keep this window open.", sent: "All files sent. You may close this window.",
+    fam_all: "Please answer for every word.", practice: "Practice",
+    fam_know: "I know the meaning", fam_seen: "I have seen it but do not know the meaning", fam_never: "I have never seen it",
+  },
+  zh: {
+    title_sub: "韩语发音录音实验",
+    intro_1: "您将朗读屏幕上出现的韩语句子。整个过程大约需要30分钟。",
+    chk_quiet: "请在安静的房间里独自参加。",
+    chk_allow: "浏览器询问是否允许使用麦克风时，请点击“允许”。",
+    chk_phone: "请使用自己的智能手机，不要使用电脑或平板电脑。",
+    chk_bt: "请断开蓝牙耳机和蓝牙音箱，使用手机自带的麦克风。",
+    chk_wifi: "请连接 Wi-Fi。发送录音文件会使用较多流量。",
+    chk_dnd: "请打开勿扰模式，以免来电和通知打断录音。",
+    chk_hold: "请把手机拿在手里或立在桌上，离嘴约30厘米，并一直保持相同的距离。请不要用手挡住麦克风。",
+    not_phone: "本实验需要用智能手机参加。请用手机打开此页面。",
+    warn_bt: "似乎正在使用蓝牙麦克风。请断开蓝牙后重新录音。",
+    warn_noise: "周围噪音较大。请换到更安静的地方，或关掉风扇、音乐和电视后重新录音。",
+    warn_quiet: "声音太小。请把手机拿近一点，用平时的音量说话，然后重新录音。",
+    warn_loud: "声音太大，出现失真。请把手机拿远一点，然后重新录音。",
+    consent: "录音文件以参加代码而不是姓名保存，仅用于研究。姓名和联系方式仅用于与本研究有关的联系，并在研究结束后删除。参加完全出于自愿，您可以随时退出，是否参加与成绩无关。",
+    agree: "我已阅读以上内容，并同意参加。",
+    bg_title: "参加者信息", q_l1: "母语",
+    q_name: "姓名", q_contact: "联系方式（电子邮箱或 KakaoTalk ID）",
+    q_contact_note: "仅用于与本研究有关的联系，例如需要重新录音时。",
+    q_home: "您来自哪里（国家、省或城市）",
+    q_dialect: "在家里使用的语言或方言",
+    q_age: "年龄", q_gender: "性别", q_study: "学习韩语的时间（月）", q_stay: "在韩国居住的时间（月）",
+    q_topik: "TOPIK 等级", q_other: "除韩语以外学过的外语",
+    mic_title: "麦克风测试",
+    mic_instr: "请按下按钮，用3秒钟说出上面的句子，然后听一听录音。",
+    mic_select: "要使用的麦克风",
+    mic_nosignal: "如果说话时绿色条不动，请在上面的列表中选择其他麦克风。",
+    mic_clear: "能清楚地听到自己的声音吗？",
+    fam_title: "词语确认",
+    fam_instr: "请标出您对每个词的了解程度。这不是考试，请不要查词典。",
+    learn_title: "熟悉词语",
+    learn_instr: "这些是实验中出现的词。请阅读它们的意思，不需要读出声。",
+    trial_hint: "请先默读句子，然后大声朗读。读完后请按“다음”。",
+    break_title: "练习结束",
+    break_instr: "现在开始正式实验。请用同样的方式朗读句子，像平时说话一样用自然的语速。中间有短暂的休息。",
+    rest_title: "请休息一下",
+    rest_instr: "请稍作休息，准备好后按下按钮。休息时不录音。",
+    resume_title: "继续上次的实验",
+    resume_instr: "这部手机上保存着您之前未完成的实验。您可以从上次停下的地方继续。继续之前会先重新测试麦克风。",
+    resume_note: "如果页面被关闭，请用这部手机重新打开同一个链接，就可以从停下的地方继续。",
+    pause: "休息一下",
+    resume_yes: "继续",
+    resume_no: "重新开始",
+    done_title: "全部结束。感谢您的参加。",
+    done_code: "这是您的参加代码。如有问题，请把此代码告诉研究者。",
+    fail_instr: "部分录音未能发送。请下载下面的文件并发给研究者。",
+    next: "下一步", start: "开始", cont: "继续", rec3: "开始录音（3秒）", mic_ok: "是的，听得清楚", redo: "重新录音",
+    select: "请选择", female: "女", male: "男", other_gender: "其他／不愿回答", none: "无",
+    mic_preparing: "正在准备麦克风…", fill_all: "请填写所有项目。",
+    mic_unavail: "无法使用麦克风。请在手机设置中允许此浏览器使用麦克风，然后刷新页面。",
+    recording: "正在录音", sending: "正在发送录音文件，请不要关闭窗口。", sent: "发送完成，可以关闭窗口了。",
+    fam_all: "请回答所有词语。", practice: "练习",
+    fam_know: "知道意思", fam_seen: "见过，但不知道意思", fam_never: "第一次见",
+  },
+  vi: {
+    title_sub: "Thí nghiệm ghi âm phát âm tiếng Hàn",
+    intro_1: "Bạn sẽ đọc to các câu tiếng Hàn hiện trên màn hình. Toàn bộ thí nghiệm mất khoảng 30 phút.",
+    chk_quiet: "Hãy tham gia một mình trong phòng yên tĩnh.",
+    chk_allow: "Khi trình duyệt hỏi quyền dùng micro, hãy bấm Cho phép.",
+    chk_phone: "Hãy dùng điện thoại thông minh của bạn, không dùng máy tính hay máy tính bảng.",
+    chk_bt: "Hãy ngắt kết nối tai nghe và loa Bluetooth, dùng micro của chính điện thoại.",
+    chk_wifi: "Hãy kết nối Wi-Fi. Việc gửi bản ghi âm dùng khá nhiều dữ liệu.",
+    chk_dnd: "Hãy bật chế độ Không làm phiền để cuộc gọi và thông báo không làm gián đoạn việc ghi âm.",
+    chk_hold: "Hãy cầm điện thoại hoặc dựng trên bàn, cách miệng khoảng 30 cm và giữ nguyên khoảng cách đó đến khi kết thúc. Đừng lấy tay che micro.",
+    not_phone: "Thí nghiệm này dành cho điện thoại thông minh. Hãy mở trang này trên điện thoại của bạn.",
+    warn_bt: "Có vẻ bạn đang dùng micro Bluetooth. Hãy ngắt kết nối rồi ghi âm lại.",
+    warn_noise: "Xung quanh khá ồn. Hãy chuyển sang nơi yên tĩnh hơn hoặc tắt quạt, nhạc và tivi rồi ghi âm lại.",
+    warn_quiet: "Giọng của bạn quá nhỏ. Hãy để điện thoại gần hơn một chút và nói với âm lượng bình thường, rồi ghi âm lại.",
+    warn_loud: "Âm thanh quá to và bị méo. Hãy để điện thoại xa hơn một chút rồi ghi âm lại.",
+    consent: "Bản ghi âm được lưu bằng mã tham gia, không phải tên của bạn, và chỉ được dùng cho mục đích nghiên cứu. Họ tên và thông tin liên hệ chỉ được dùng để liên hệ với bạn về nghiên cứu này và sẽ bị xóa khi nghiên cứu kết thúc. Việc tham gia là tự nguyện, bạn có thể dừng bất cứ lúc nào, và việc tham gia hay không không ảnh hưởng đến điểm số.",
+    agree: "Tôi đã đọc nội dung trên và đồng ý tham gia.",
+    bg_title: "Thông tin người tham gia", q_l1: "Tiếng mẹ đẻ",
+    q_name: "Họ và tên", q_contact: "Liên hệ (e-mail hoặc ID KakaoTalk)",
+    q_contact_note: "Chỉ dùng để liên hệ với bạn về nghiên cứu này, ví dụ khi cần ghi âm lại.",
+    q_home: "Quê quán (quốc gia, tỉnh hoặc thành phố)",
+    q_dialect: "Ngôn ngữ hoặc phương ngữ bạn dùng ở nhà",
+    q_age: "Tuổi", q_gender: "Giới tính", q_study: "Thời gian học tiếng Hàn (tháng)", q_stay: "Thời gian sống ở Hàn Quốc (tháng)",
+    q_topik: "Cấp TOPIK", q_other: "Các ngoại ngữ khác đã học ngoài tiếng Hàn",
+    mic_title: "Kiểm tra micro",
+    mic_instr: "Bấm nút và nói câu ở trên trong 3 giây. Sau đó hãy nghe lại bản ghi âm.",
+    mic_select: "Micro sẽ dùng",
+    mic_nosignal: "Nếu thanh màu xanh không chuyển động khi bạn nói, hãy chọn micro khác trong danh sách ở trên.",
+    mic_clear: "Bạn có nghe rõ giọng của mình không?",
+    fam_title: "Kiểm tra từ",
+    fam_instr: "Hãy đánh dấu mức độ bạn biết từng từ. Đây không phải bài kiểm tra. Xin đừng tra từ điển.",
+    learn_title: "Làm quen với từ",
+    learn_instr: "Đây là các từ xuất hiện trong thí nghiệm. Hãy đọc nghĩa của từ. Không cần đọc thành tiếng.",
+    trial_hint: "Trước tiên hãy đọc thầm câu, sau đó đọc to. Đọc xong thì bấm “다음”.",
+    break_title: "Đã xong phần luyện tập",
+    break_instr: "Bây giờ bắt đầu phần chính. Hãy đọc các câu theo cách tương tự, với tốc độ tự nhiên như khi bạn nói bình thường. Sẽ có những lúc nghỉ ngắn.",
+    rest_title: "Hãy nghỉ một chút",
+    rest_instr: "Hãy nghỉ một lát rồi bấm nút khi bạn đã sẵn sàng. Trong lúc nghỉ không ghi âm.",
+    resume_title: "Tiếp tục phần đang làm dở",
+    resume_instr: "Phần thí nghiệm bạn làm dở trước đó đã được lưu trên điện thoại này. Bạn có thể tiếp tục từ chỗ đã dừng. Trước khi tiếp tục, micro sẽ được kiểm tra lại.",
+    resume_note: "Nếu trang bị đóng, hãy mở lại cùng đường liên kết trên điện thoại này để tiếp tục từ chỗ đã dừng.",
+    pause: "Nghỉ một chút",
+    resume_yes: "Tiếp tục",
+    resume_no: "Làm lại từ đầu",
+    done_title: "Đã hoàn thành. Cảm ơn bạn đã tham gia.",
+    done_code: "Đây là mã tham gia của bạn. Nếu có vấn đề, hãy báo mã này cho nghiên cứu viên.",
+    fail_instr: "Một số bản ghi âm chưa gửi được. Hãy tải các tệp bên dưới và gửi cho nghiên cứu viên.",
+    next: "Tiếp", start: "Bắt đầu", cont: "Tiếp tục", rec3: "Bắt đầu ghi âm (3 giây)", mic_ok: "Có, nghe rõ", redo: "Ghi âm lại",
+    select: "Chọn", female: "Nữ", male: "Nam", other_gender: "Khác / không muốn trả lời", none: "Không có",
+    mic_preparing: "Đang chuẩn bị micro…", fill_all: "Hãy điền tất cả các mục.",
+    mic_unavail: "Không dùng được micro. Hãy cho phép trình duyệt này dùng micro trong phần cài đặt của điện thoại, rồi tải lại trang.",
+    recording: "Đang ghi âm", sending: "Đang gửi tệp ghi âm, xin đừng đóng cửa sổ.", sent: "Đã gửi xong. Bạn có thể đóng cửa sổ.",
+    fam_all: "Hãy trả lời cho tất cả các từ.", practice: "Luyện tập",
+    fam_know: "Biết nghĩa", fam_seen: "Đã thấy nhưng không biết nghĩa", fam_never: "Chưa thấy bao giờ",
+  },
+  fr: {
+    title_sub: "Expérience d’enregistrement de la prononciation du coréen",
+    intro_1: "Vous allez lire à voix haute des phrases en coréen affichées à l’écran. La séance dure environ 30 minutes.",
+    chk_quiet: "Participez seul(e), dans une pièce calme.",
+    chk_allow: "Quand le navigateur demande l’accès au microphone, cliquez sur Autoriser.",
+    chk_phone: "Utilisez votre propre smartphone, pas un ordinateur ni une tablette.",
+    chk_bt: "Déconnectez les écouteurs et enceintes Bluetooth et utilisez le micro du téléphone.",
+    chk_wifi: "Connectez-vous au Wi-Fi. L’envoi des enregistrements consomme beaucoup de données.",
+    chk_dnd: "Activez le mode Ne pas déranger pour que les appels et les notifications n’interrompent pas l’enregistrement.",
+    chk_hold: "Tenez le téléphone, ou posez-le debout sur un bureau, à environ 30 cm de votre bouche et gardez la même distance jusqu’à la fin. Ne couvrez pas le micro avec la main.",
+    not_phone: "Cette expérience est prévue pour smartphone. Veuillez ouvrir cette page sur votre téléphone.",
+    warn_bt: "Un micro Bluetooth semble être utilisé. Déconnectez-le, puis enregistrez de nouveau.",
+    warn_noise: "Il y a beaucoup de bruit de fond. Installez-vous dans un endroit plus calme ou éteignez ventilateur, musique et télévision, puis enregistrez de nouveau.",
+    warn_quiet: "Votre voix est trop faible. Rapprochez un peu le téléphone et parlez à votre volume habituel, puis enregistrez de nouveau.",
+    warn_loud: "Le son est trop fort et déformé. Éloignez un peu le téléphone, puis enregistrez de nouveau.",
+    consent: "Les enregistrements sont conservés sous un code de participation, et non sous votre nom, et servent uniquement à la recherche. Votre nom et vos coordonnées servent uniquement à vous contacter au sujet de cette étude et sont supprimés à la fin de l’étude. La participation est volontaire, vous pouvez arrêter à tout moment, et elle n’a aucun effet sur vos notes.",
+    agree: "J’ai lu ce qui précède et j’accepte de participer.",
+    bg_title: "Informations sur le participant", q_l1: "Langue maternelle",
+    q_name: "Nom et prénom", q_contact: "Contact (e-mail ou identifiant KakaoTalk)",
+    q_contact_note: "Utilisé uniquement pour vous contacter au sujet de cette étude, par exemple si un enregistrement doit être refait.",
+    q_home: "Région d’origine (pays, région ou ville)",
+    q_dialect: "Langues ou dialectes parlés à la maison",
+    q_age: "Âge", q_gender: "Genre", q_study: "Durée d’apprentissage du coréen (en mois)", q_stay: "Durée de séjour en Corée (en mois)",
+    q_topik: "Niveau TOPIK", q_other: "Autres langues étrangères apprises, en dehors du coréen",
+    mic_title: "Test du microphone",
+    mic_instr: "Appuyez sur le bouton et dites la phrase ci-dessus pendant 3 secondes. Écoutez ensuite l’enregistrement.",
+    mic_select: "Microphone à utiliser",
+    mic_nosignal: "Si la barre verte ne bouge pas quand vous parlez, choisissez un autre microphone dans la liste ci-dessus.",
+    mic_clear: "Entendez-vous clairement votre voix ?",
+    fam_title: "Vérification des mots",
+    fam_instr: "Indiquez à quel point vous connaissez chaque mot. Ce n’est pas un test. Ne cherchez rien dans un dictionnaire.",
+    learn_title: "Découverte des mots",
+    learn_instr: "Ces mots apparaissent dans l’expérience. Lisez leur sens. Il n’est pas nécessaire de les lire à voix haute.",
+    trial_hint: "Lisez d’abord la phrase en silence, puis lisez-la à voix haute. Appuyez sur « 다음 » quand vous avez fini.",
+    break_title: "L’entraînement est terminé",
+    break_instr: "La séance principale commence maintenant. Lisez les phrases de la même façon, à votre vitesse normale, comme vous parlez d’habitude. Il y aura de courtes pauses.",
+    rest_title: "Faites une courte pause",
+    rest_instr: "Reposez-vous un instant, puis appuyez sur le bouton quand vous êtes prêt(e). Rien n’est enregistré pendant la pause.",
+    resume_title: "Reprendre la séance",
+    resume_instr: "Une séance commencée plus tôt est enregistrée sur ce téléphone. Vous pouvez reprendre là où vous vous êtes arrêté(e). Le microphone sera d’abord vérifié de nouveau.",
+    resume_note: "Si la page se ferme, rouvrez le même lien sur ce téléphone pour reprendre là où vous vous êtes arrêté(e).",
+    pause: "Faire une pause",
+    resume_yes: "Reprendre",
+    resume_no: "Recommencer",
+    done_title: "C’est terminé. Merci de votre participation.",
+    done_code: "Voici votre code de participation. En cas de problème, communiquez ce code au chercheur.",
+    fail_instr: "Certains enregistrements n’ont pas pu être envoyés. Téléchargez les fichiers ci-dessous et envoyez-les au chercheur.",
+    next: "Suivant", start: "Commencer", cont: "Continuer", rec3: "Enregistrer (3 s)", mic_ok: "Oui, c’est clair", redo: "Réenregistrer",
+    select: "Choisir", female: "Femme", male: "Homme", other_gender: "Autre / ne souhaite pas répondre", none: "Aucun",
+    mic_preparing: "Préparation du microphone…", fill_all: "Veuillez remplir tous les champs.",
+    mic_unavail: "Microphone indisponible. Autorisez le microphone pour ce navigateur dans les réglages du téléphone, puis rechargez la page.",
+    recording: "Enregistrement en cours", sending: "Envoi des fichiers en cours, ne fermez pas cette fenêtre.", sent: "Tous les fichiers ont été envoyés. Vous pouvez fermer cette fenêtre.",
+    fam_all: "Veuillez répondre pour chaque mot.", practice: "Entraînement",
+    fam_know: "Je connais le sens", fam_seen: "Déjà vu, mais je ne connais pas le sens", fam_never: "Jamais vu",
+  },
+  ru: {
+    title_sub: "Эксперимент по записи корейского произношения",
+    intro_1: "Вы будете читать вслух корейские предложения, которые появляются на экране. Весь эксперимент занимает около 30 минут.",
+    chk_quiet: "Участвуйте в одиночку, в тихой комнате.",
+    chk_allow: "Когда браузер спросит о доступе к микрофону, нажмите «Разрешить».",
+    chk_phone: "Используйте свой смартфон, а не компьютер или планшет.",
+    chk_bt: "Отключите Bluetooth-наушники и колонки и используйте встроенный микрофон телефона.",
+    chk_wifi: "Подключитесь к Wi-Fi. Отправка записей расходует много трафика.",
+    chk_dnd: "Включите режим «Не беспокоить», чтобы звонки и уведомления не прерывали запись.",
+    chk_hold: "Держите телефон в руке или поставьте его на стол примерно в 30 см ото рта и сохраняйте это расстояние до конца. Не закрывайте микрофон рукой.",
+    not_phone: "Этот эксперимент рассчитан на смартфон. Пожалуйста, откройте эту страницу на телефоне.",
+    warn_bt: "Похоже, используется Bluetooth-микрофон. Отключите его и запишите ещё раз.",
+    warn_noise: "Вокруг слишком шумно. Перейдите в более тихое место или выключите вентилятор, музыку и телевизор, затем запишите ещё раз.",
+    warn_quiet: "Голос слишком тихий. Поднесите телефон немного ближе и говорите с обычной громкостью, затем запишите ещё раз.",
+    warn_loud: "Звук слишком громкий и искажается. Отодвиньте телефон немного дальше и запишите ещё раз.",
+    consent: "Записи хранятся под кодом участника, а не под вашим именем, и используются только в исследовательских целях. Имя и контактные данные нужны только для связи с вами по поводу этого исследования и удаляются после его завершения. Участие добровольное, вы можете остановиться в любой момент, и оно никак не влияет на ваши оценки.",
+    agree: "Я прочитал(а) текст выше и согласен (согласна) участвовать.",
+    bg_title: "Сведения об участнике", q_l1: "Родной язык",
+    q_name: "Имя и фамилия", q_contact: "Контакт (e-mail или ID в KakaoTalk)",
+    q_contact_note: "Используется только для связи с вами по поводу этого исследования, например если запись нужно будет повторить.",
+    q_home: "Откуда вы родом (страна, регион или город)",
+    q_dialect: "Языки или диалекты, на которых вы говорите дома",
+    q_age: "Возраст", q_gender: "Пол", q_study: "Сколько месяцев вы изучаете корейский язык", q_stay: "Сколько месяцев вы живёте в Корее",
+    q_topik: "Уровень TOPIK", q_other: "Другие иностранные языки, которые вы изучали, кроме корейского",
+    mic_title: "Проверка микрофона",
+    mic_instr: "Нажмите кнопку и в течение 3 секунд произнесите предложение выше. Затем прослушайте запись.",
+    mic_select: "Какой микрофон использовать",
+    mic_nosignal: "Если зелёная полоска не двигается, когда вы говорите, выберите другой микрофон в списке выше.",
+    mic_clear: "Вы чётко слышите свой голос?",
+    fam_title: "Проверка слов",
+    fam_instr: "Отметьте, насколько хорошо вы знаете каждое слово. Это не тест. Пожалуйста, не пользуйтесь словарём.",
+    learn_title: "Знакомство со словами",
+    learn_instr: "Эти слова встречаются в эксперименте. Прочитайте их значения. Читать вслух не нужно.",
+    trial_hint: "Сначала прочитайте предложение про себя, затем вслух. Когда закончите, нажмите «다음».",
+    break_title: "Тренировка закончена",
+    break_instr: "Сейчас начинается основная часть. Читайте предложения так же, в обычном темпе, как вы обычно говорите. Будут короткие перерывы.",
+    rest_title: "Сделайте короткий перерыв",
+    rest_instr: "Немного отдохните и нажмите кнопку, когда будете готовы. Во время перерыва запись не ведётся.",
+    resume_title: "Продолжить эксперимент",
+    resume_instr: "На этом телефоне сохранён эксперимент, который вы начали раньше. Вы можете продолжить с того места, где остановились. Сначала микрофон будет проверен ещё раз.",
+    resume_note: "Если страница закроется, откройте ту же ссылку на этом телефоне, и вы сможете продолжить с того места, где остановились.",
+    pause: "Сделать перерыв",
+    resume_yes: "Продолжить",
+    resume_no: "Начать заново",
+    done_title: "Всё готово. Спасибо за участие.",
+    done_code: "Это ваш код участника. Если возникнут проблемы, сообщите этот код исследователю.",
+    fail_instr: "Некоторые записи не удалось отправить. Скачайте файлы ниже и отправьте их исследователю.",
+    next: "Далее", start: "Начать", cont: "Продолжить", rec3: "Начать запись (3 с)", mic_ok: "Да, слышно хорошо", redo: "Записать заново",
+    select: "Выберите", female: "Женский", male: "Мужской", other_gender: "Другое / не хочу отвечать", none: "Нет",
+    mic_preparing: "Подготовка микрофона…", fill_all: "Пожалуйста, заполните все поля.",
+    mic_unavail: "Микрофон недоступен. Разрешите этому браузеру доступ к микрофону в настройках телефона, затем обновите страницу.",
+    recording: "Идёт запись", sending: "Файлы отправляются, не закрывайте окно.", sent: "Все файлы отправлены. Окно можно закрыть.",
+    fam_all: "Пожалуйста, ответьте по каждому слову.", practice: "Тренировка",
+    fam_know: "Знаю значение", fam_seen: "Видел(а), но значения не знаю", fam_never: "Вижу впервые",
+  },
+  tr: {
+    title_sub: "Korece telaffuz kayıt deneyi",
+    intro_1: "Ekranda çıkan Korece cümleleri sesli okuyacaksınız. Deneyin tamamı yaklaşık 30 dakika sürer.",
+    chk_quiet: "Sessiz bir odada tek başınıza katılın.",
+    chk_allow: "Tarayıcı mikrofon izni istediğinde İzin ver'e tıklayın.",
+    chk_phone: "Bilgisayar veya tablet değil, kendi akıllı telefonunuzu kullanın.",
+    chk_bt: "Bluetooth kulaklık ve hoparlörlerin bağlantısını kesin, telefonun kendi mikrofonunu kullanın.",
+    chk_wifi: "Wi-Fi'ye bağlanın. Kayıtların gönderilmesi çok veri kullanır.",
+    chk_dnd: "Aramalar ve bildirimler kaydı bölmesin diye Rahatsız Etmeyin modunu açın.",
+    chk_hold: "Telefonu elinizde tutun veya masaya dik koyun; ağzınızdan yaklaşık 30 cm uzakta olsun ve sonuna kadar aynı mesafeyi koruyun. Mikrofonu elinizle kapatmayın.",
+    not_phone: "Bu deney akıllı telefon içindir. Lütfen bu sayfayı telefonunuzda açın.",
+    warn_bt: "Bluetooth mikrofon kullanılıyor gibi görünüyor. Bağlantıyı kesip yeniden kaydedin.",
+    warn_noise: "Arka planda çok gürültü var. Daha sessiz bir yere geçin veya vantilatörü, müziği ve televizyonu kapatın, sonra yeniden kaydedin.",
+    warn_quiet: "Sesiniz çok kısık. Telefonu biraz yaklaştırın ve normal ses düzeyinizde konuşun, sonra yeniden kaydedin.",
+    warn_loud: "Ses çok yüksek ve bozuk. Telefonu biraz uzaklaştırın, sonra yeniden kaydedin.",
+    consent: "Kayıtlar adınızla değil, bir katılım koduyla saklanır ve yalnızca araştırma amacıyla kullanılır. Adınız ve iletişim bilgileriniz yalnızca bu çalışmayla ilgili olarak sizinle iletişim kurmak için kullanılır ve çalışma bitince silinir. Katılım gönüllüdür, istediğiniz zaman bırakabilirsiniz ve katılmanız ya da katılmamanız notlarınızı etkilemez.",
+    agree: "Yukarıdakileri okudum ve katılmayı kabul ediyorum.",
+    bg_title: "Katılımcı bilgileri", q_l1: "Ana dil",
+    q_name: "Ad soyad", q_contact: "İletişim (e-posta veya KakaoTalk kimliği)",
+    q_contact_note: "Yalnızca bu çalışmayla ilgili olarak, örneğin bir kaydın yenilenmesi gerekirse, sizinle iletişim kurmak için kullanılır.",
+    q_home: "Memleketiniz (ülke, bölge veya şehir)",
+    q_dialect: "Evde konuştuğunuz diller veya lehçeler",
+    q_age: "Yaş", q_gender: "Cinsiyet", q_study: "Korece öğrenme süresi (ay)", q_stay: "Kore'de yaşama süresi (ay)",
+    q_topik: "TOPIK seviyesi", q_other: "Korece dışında öğrendiğiniz diğer yabancı diller",
+    mic_title: "Mikrofon kontrolü",
+    mic_instr: "Düğmeye basın ve yukarıdaki cümleyi 3 saniye içinde söyleyin. Sonra kaydı dinleyin.",
+    mic_select: "Kullanılacak mikrofon",
+    mic_nosignal: "Konuşurken yeşil çubuk hareket etmiyorsa yukarıdaki listeden başka bir mikrofon seçin.",
+    mic_clear: "Sesinizi net duyabiliyor musunuz?",
+    fam_title: "Kelime kontrolü",
+    fam_instr: "Her kelimeyi ne kadar bildiğinizi işaretleyin. Bu bir sınav değildir. Lütfen sözlüğe bakmayın.",
+    learn_title: "Kelimeleri tanıma",
+    learn_instr: "Bu kelimeler deneyde geçmektedir. Anlamlarını okuyun. Sesli okumanıza gerek yok.",
+    trial_hint: "Cümleyi önce içinizden, sonra sesli okuyun. Bitirince “다음” düğmesine basın.",
+    break_title: "Alıştırma bitti",
+    break_instr: "Şimdi asıl bölüm başlıyor. Cümleleri aynı şekilde, her zaman konuştuğunuz gibi doğal bir hızda okuyun. Arada kısa molalar olacak.",
+    rest_title: "Kısa bir mola verin",
+    rest_instr: "Biraz dinlenin ve hazır olduğunuzda düğmeye basın. Mola sırasında kayıt yapılmaz.",
+    resume_title: "Kaldığınız yerden devam",
+    resume_instr: "Daha önce başladığınız oturum bu telefonda kayıtlı. Kaldığınız yerden devam edebilirsiniz. Önce mikrofon yeniden kontrol edilecek.",
+    resume_note: "Sayfa kapanırsa aynı bağlantıyı bu telefonda yeniden açın; kaldığınız yerden devam edebilirsiniz.",
+    pause: "Mola ver",
+    resume_yes: "Devam et",
+    resume_no: "Baştan başla",
+    done_title: "Hepsi bitti. Katıldığınız için teşekkür ederiz.",
+    done_code: "Bu sizin katılım kodunuz. Bir sorun olursa bu kodu araştırmacıya bildirin.",
+    fail_instr: "Bazı kayıtlar gönderilemedi. Lütfen aşağıdaki dosyaları indirip araştırmacıya gönderin.",
+    next: "İleri", start: "Başla", cont: "Devam", rec3: "Kaydı başlat (3 sn)", mic_ok: "Evet, net duyuluyor", redo: "Yeniden kaydet",
+    select: "Seçiniz", female: "Kadın", male: "Erkek", other_gender: "Diğer / belirtmek istemiyorum", none: "Yok",
+    mic_preparing: "Mikrofon hazırlanıyor…", fill_all: "Lütfen tüm alanları doldurun.",
+    mic_unavail: "Mikrofon kullanılamıyor. Telefon ayarlarından bu tarayıcıya mikrofon izni verin, sonra sayfayı yenileyin.",
+    recording: "Kaydediliyor", sending: "Dosyalar gönderiliyor, lütfen pencereyi kapatmayın.", sent: "Tüm dosyalar gönderildi. Pencereyi kapatabilirsiniz.",
+    fam_all: "Lütfen her kelime için yanıt verin.", practice: "Alıştırma",
+    fam_know: "Anlamını biliyorum", fam_seen: "Gördüm ama anlamını bilmiyorum", fam_never: "Hiç görmedim",
+  },
+};
+
+// '단어 익히기' 화면의 언어별 뜻풀이. 키는 STIMULI의 id와 같아야 합니다.
+const GLOSS = {
+  ip:   { en: "mouth", zh: "嘴", vi: "miệng", fr: "bouche", ru: "рот", tr: "ağız" },
+  iph:  { en: "leaf", zh: "叶子", vi: "lá cây", fr: "feuille (d’une plante)", ru: "лист (растения)", tr: "yaprak" },
+  jip:  { en: "house, home", zh: "家，房子", vi: "nhà", fr: "maison", ru: "дом", tr: "ev" },
+  jiph: { en: "straw", zh: "稻草", vi: "rơm", fr: "paille", ru: "солома", tr: "saman" },
+  nat:  { en: "grain, kernel", zh: "谷粒", vi: "hạt ngũ cốc", fr: "grain (de céréale)", ru: "зерно", tr: "tahıl tanesi" },
+  nath: { en: "a single piece", zh: "单个", vi: "từng cái riêng lẻ", fr: "une pièce, à l’unité", ru: "отдельная штука", tr: "tek bir tane" },
+  pat:  { en: "to receive (stem of 받다)", zh: "接受，收到（받다 的词干）", vi: "nhận (gốc của 받다)", fr: "recevoir (radical de 받다)", ru: "получать (основа 받다)", tr: "almak (받다 fiilinin kökü)" },
+  path: { en: "field for crops", zh: "旱田，田地", vi: "ruộng cạn, nương rẫy", fr: "champ", ru: "поле (для посевов)", tr: "tarla" },
+  nak:  { en: "pleasure, joy", zh: "乐趣", vi: "niềm vui, thú vui", fr: "plaisir, joie", ru: "радость, удовольствие", tr: "zevk, keyif" },
+  nakk: { en: "to fish with a hook (stem of 낚다)", zh: "钓（낚다 的词干）", vi: "câu cá (gốc của 낚다)", fr: "pêcher à la ligne (radical de 낚다)", ru: "ловить на удочку (основа 낚다)", tr: "oltayla balık tutmak (낚다 fiilinin kökü)" },
+  pak:  { en: "gourd", zh: "葫芦", vi: "quả bầu", fr: "calebasse, gourde", ru: "тыква-горлянка", tr: "su kabağı" },
+  pakk: { en: "outside", zh: "外面", vi: "bên ngoài", fr: "dehors, l’extérieur", ru: "снаружи, внешняя сторона", tr: "dışarı" },
+};
 
 /* =====================================================================
    이하 수정 불필요
    ===================================================================== */
 
 const $ = id => document.getElementById(id);
-const state = { pid: null, meta: null, order: [], idx: 0, phase: "practice",
+const state = { pid: null, meta: null, lang: "en", fam: {}, extras: [], mic: { attempts: 0 }, interrupted: false,
+  resumes: 0, resuming: false, pausedThis: false, order: [], idx: 0, phase: "practice",
   blobs: [], failed: [], redoCount: 0, recStart: 0, log: [] };
 
 function show(id) {
@@ -249,6 +765,32 @@ function show(id) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sentenceOf(s) { return s.sentence || FRAME.replace("{단어}", s.target); }
 function pad(n) { return String(n).padStart(3, "0"); }
+
+const TARGETS = STIMULI.filter(s => s.pair);   // 목표 단어 (채움 자극 제외)
+
+// 같은 쌍(pair)의 두 단어, 또는 같은 자극이 연달아 나오지 않도록 섞음.
+// prev는 바로 앞 블록의 마지막 자극 (블록 경계에서도 조건을 지키기 위함).
+function shuffleNoAdjacentPair(items, prev) {
+  const ok = a => a.every((s, i) => {
+    const before = i === 0 ? prev : a[i - 1];
+    if (!before) return true;
+    return before.id !== s.id && !(s.pair && before.pair === s.pair);
+  });
+  const a = items.slice();
+  for (let t = 0; t < 5000; t++) { shuffle(a); if (ok(a)) return a; }
+  return a;   // 조건을 만족하는 순서를 찾지 못하면 마지막으로 섞은 순서를 씀
+}
+
+function buildMainOrder() {
+  let list = [], prev = null;
+  for (let b = 1; b <= REPEATS; b++) {
+    const block = STIMULI.map(s => ({ ...s, rep: b, block: b }));
+    const ordered = RANDOMIZE ? shuffleNoAdjacentPair(block, prev) : block;
+    list = list.concat(ordered);
+    prev = ordered[ordered.length - 1];
+  }
+  return list;
+}
 
 /* ---------- 오디오: Web Audio API로 원시 PCM을 받아 WAV로 저장 ---------- */
 const audio = { ctx: null, stream: null, source: null, analyser: null, worklet: null, proc: null,
@@ -365,6 +907,7 @@ function stopRec() {
   const pcm = new Float32Array(total);
   let off = 0; for (const c of audio.chunks) { pcm.set(c, off); off += c.length; }
   audio.chunks = [];
+  audio.lastPcm = pcm;   // 크기 측정과 길이 확인에 사용
   return encodeWav(pcm, audio.sampleRate);
 }
 
@@ -383,6 +926,97 @@ function encodeWav(samples, sr) {
   }
   return new Blob([buf], { type: "audio/wav" });
 }
+
+/* ---------- 녹음 품질 점검과 기기 정보 ---------- */
+
+// 녹음에서 말소리 크기, 배경 소음 크기, 최대 진폭을 추정.
+// 20ms 구간별 크기를 구해 큰 쪽(상위 10% 지점)을 말소리, 작은 쪽(하위 10% 지점)을 배경 소음으로 봄.
+function analyzeLevels(pcm, sr) {
+  const n = Math.max(1, Math.floor(sr * 0.02)), rms = [];
+  let peak = 0;
+  for (let i = 0; pcm && i + n <= pcm.length; i += n) {
+    let s = 0;
+    for (let j = i; j < i + n; j++) { const v = pcm[j]; s += v * v; if (v > peak) peak = v; else if (-v > peak) peak = -v; }
+    rms.push(Math.sqrt(s / n));
+  }
+  if (!rms.length) return { speech_dbfs: null, noise_dbfs: null, snr_db: null, peak: 0 };
+  rms.sort((a, b) => a - b);
+  const q = p => rms[Math.min(rms.length - 1, Math.floor(p * rms.length))];
+  const db = x => 20 * Math.log10(Math.max(x, 1e-6));
+  const speech = db(q(0.9)), noise = db(q(0.1));
+  return { speech_dbfs: +speech.toFixed(1), noise_dbfs: +noise.toFixed(1), snr_db: +(speech - noise).toFixed(1), peak: +peak.toFixed(3) };
+}
+
+// 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
+const SAVE_KEY = "kr_rec_session_v1";
+function saveProgress() {
+  if (!ALLOW_RESUME || state.phase !== "main") return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ pid: state.pid, lang: state.lang, fam: state.fam, idx: state.idx,
+      order: state.order.map(s => [s.id, s.block]), resumes: state.resumes, saved: Date.now() }));
+  } catch (e) {}
+}
+function loadProgress() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!s || !s.pid || !Array.isArray(s.order) || !(s.idx < s.order.length)) return null;
+    if (Date.now() - s.saved > RESUME_HOURS * 3600000) return null;
+    if (!s.order.every(o => STIMULI.some(x => x.id === o[0]))) return null;   // 자극 목록이 바뀌었으면 쓰지 않음
+    return s;
+  } catch (e) { return null; }
+}
+function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+// 이어서 한 녹음의 파일 이름에 붙는 표시 (처음 접속분은 표시 없음, 두 번째 접속부터 _part2, _part3 …)
+function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; }
+
+// 참여 코드: "P" + 월일 + 무작위 5자 (예: P1207K7QFM). 참여자가 직접 적지 않고 자동으로 부여됨.
+// 주소 끝에 ?pid=L01 처럼 붙여 보내면 그 값을 참여 코드로 씁니다.
+function makePid() {
+  const d = new Date(), two = n => String(n).padStart(2, "0"), abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let r = "";
+  for (let i = 0; i < 5; i++) r += abc[Math.floor(Math.random() * abc.length)];
+  return "P" + two(d.getMonth() + 1) + two(d.getDate()) + r;
+}
+const AUTO_PID = (new URLSearchParams(location.search).get("pid") || "").replace(/[^A-Za-z0-9_-]/g, "") || makePid();
+
+function isPhone() {
+  return /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
+}
+function micLabel() { return audio.track ? audio.track.label || "" : ""; }
+// 마이크 이름으로 블루투스 여부를 짐작 (확실한 판정은 아님)
+function btSuspect() { return /bluetooth|airpods|buds|hands-?free|wireless|\bbt\b/i.test(micLabel()); }
+
+function csvCell(v) {
+  const s = v === undefined || v === null ? "" : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function deviceInfo() {
+  const st = audio.track && audio.track.getSettings ? audio.track.getSettings() : {};
+  const m = state.mic || {};
+  return { pid: state.pid, part: state.resumes + 1, ui_lang: state.lang, phone: isPhone() ? 1 : 0,
+    screen: `${screen.width}x${screen.height}`, mic_label: micLabel(), bt_suspect: btSuspect() ? 1 : 0,
+    ctx_sample_rate: audio.sampleRate, track_sample_rate: st.sampleRate, channel_count: st.channelCount,
+    echo_cancellation: st.echoCancellation, noise_suppression: st.noiseSuppression, auto_gain_control: st.autoGainControl,
+    capture: audio.worklet ? "worklet" : "scriptprocessor",
+    mic_attempts: m.attempts, mic_speech_dbfs: m.speech_dbfs, mic_noise_dbfs: m.noise_dbfs, mic_snr_db: m.snr_db, mic_peak: m.peak,
+    mic_warnings: (m.warnings || []).join("+"), wake_lock: "wakeLock" in navigator ? 1 : 0, ua: navigator.userAgent };
+}
+
+// 녹음하는 동안 화면이 꺼지지 않게 함 (지원하지 않는 브라우저에서는 아무 일도 하지 않음)
+let wakeLock = null;
+async function keepAwake() {
+  try {
+    if ("wakeLock" in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+  } catch (e) {}
+}
+// 녹음 중에 전화, 알림, 앱 전환 등으로 화면을 벗어나면 그 시행에 interrupted 표시를 남김
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (audio.recording) state.interrupted = true; return; }
+  if (state.pid && !$("s-done").classList.contains("active")) { keepAwake(); if (audio.ctx) audio.ctx.resume(); }
+});
 
 /* ---------- 업로드 ---------- */
 function blobToBase64(blob) {
@@ -425,52 +1059,142 @@ function queueUpload(rec) {
   uploads.push(p);
 }
 
+/* ---------- 화면 0: 언어 선택 ---------- */
+function t(key) { const L = I18N[state.lang]; return (L && L[key]) || ""; }          // 선택한 언어의 문구 (없으면 빈 문자열)
+function bi(key) { const s = t(key); return KO[key] + (s ? " / " + s : ""); }          // "한국어 / 번역"
+// '한국어만'을 고른 참여자에게만 "한국어가 모어입니다" 확인란을 보여 주고, 표시하면 학습자용 문항을 숨김
+function isNativeKo() { return state.lang === "ko" && $("q-native").checked; }
+function syncNative() {
+  $("native-box").style.display = state.lang === "ko" ? "flex" : "none";
+  $("learner-only").style.display = isNativeKo() ? "none" : "block";
+  if (isNativeKo() && !$("q-l1").value.trim()) $("q-l1").value = "한국어";
+}
+$("q-native").onchange = syncNative;
+
+function applyLang() {
+  const attr = (LANGS.find(l => l.code === state.lang) || {}).attr || "ko";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); el.lang = attr; });
+  document.querySelectorAll("[data-bi]").forEach(el => { el.textContent = bi(el.dataset.bi); });
+  syncNative();
+}
+// 언어를 고르면 원래 보던 화면으로 돌아감 (설문에 적은 내용은 그대로 유지)
+let langReturn = "s-intro";
+function chooseLang(code) { state.lang = code; applyLang(); $("bg-err").style.display = "none"; show(langReturn); }
+document.querySelectorAll("[data-langback]").forEach(b => {
+  b.onclick = () => { langReturn = document.querySelector(".screen.active").id; show("s-lang"); };
+});
+LANGS.forEach(l => {
+  const b = document.createElement("button");
+  b.className = "secondary"; b.textContent = l.name; b.lang = l.attr;
+  b.onclick = () => chooseLang(l.code);
+  $("lang-list").appendChild(b);
+});
+{
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && LANGS.some(l => l.code === q)) chooseLang(q);
+}
+if (PHONE_NOTICE && !isPhone()) $("not-phone").style.display = "block";
+
+/* ---------- 이어서 하기 ---------- */
+const savedSession = ALLOW_RESUME ? loadProgress() : null;
+if (savedSession) {
+  state.lang = savedSession.lang;
+  applyLang();
+  $("resume-progress").textContent = `${savedSession.idx} / ${savedSession.order.length}`;
+  show("s-resume");
+}
+$("b-restart").onclick = () => { clearProgress(); location.reload(); };
+$("b-resume").onclick = async () => {
+  ensureContext(); keepAwake();
+  $("b-resume").disabled = true; $("resume-err").style.display = "none";
+  try {
+    await initAudio();
+  } catch (e) {
+    $("resume-err").textContent = "마이크를 사용할 수 없습니다 (" + e.name + "). 휴대전화 설정에서 이 브라우저의 마이크 권한을 켠 뒤 새로고침해 주세요." + (t("mic_unavail") ? " / " + t("mic_unavail") : "");
+    $("resume-err").style.display = "block"; $("b-resume").disabled = false; return;
+  }
+  // 저장된 진행 상황을 되살림. 마이크를 다시 점검한 뒤 멈춘 문장부터 계속함.
+  state.pid = savedSession.pid; state.fam = savedSession.fam || {}; state.phase = "main";
+  state.order = savedSession.order.map(o => ({ ...STIMULI.find(x => x.id === o[0]), rep: o[1], block: o[1] }));
+  state.idx = savedSession.idx; state.resumes = (savedSession.resumes || 0) + 1; state.resuming = true;
+  saveProgress();
+  audio.meterEl = $("mic-meter");
+  show("s-mic");
+};
+function continueMain() { audio.meterEl = $("trial-meter"); keepAwake(); show("s-trial"); runTrial(); }
+
 /* ---------- 화면 1: 동의 ---------- */
 $("consent").onchange = e => { $("b-intro").disabled = !e.target.checked; };
 $("b-intro").onclick = () => {
-  const urlPid = new URLSearchParams(location.search).get("pid");
-  if (urlPid) $("q-pid").value = urlPid;
   show("s-bg");
 };
 
 /* ---------- 화면 2: 배경 설문 ---------- */
 $("b-bg").onclick = async () => {
-  const pid = $("q-pid").value.trim().replace(/[^A-Za-z0-9_-]/g, "");
+  const pid = AUTO_PID;   // 참여 코드는 자동으로 부여됨 (파일명과 녹음 메타 정보에는 이 코드만 쓰임)
+  const name = $("q-name").value.trim(), contact = $("q-contact").value.trim();
   const meta = {
-    pid, l1: $("q-l1").value.trim(), age: $("q-age").value, gender: $("q-gender").value,
+    pid, name, contact, l1: $("q-l1").value.trim(), home: $("q-home").value.trim(), dialect: $("q-dialect").value.trim(), age: $("q-age").value, gender: $("q-gender").value,
     study_months: $("q-study").value, stay_months: $("q-stay").value,
     topik: $("q-topik").value, other_langs: $("q-other").value.trim(),
-    ua: navigator.userAgent, started: new Date().toISOString()
+    ui_lang: state.lang, ua: navigator.userAgent, started: new Date().toISOString()
   };
   const err = $("bg-err");
-  if (!pid || !meta.l1 || !meta.age || !meta.gender || meta.study_months === "" || meta.stay_months === "" || meta.topik === "") {
-    err.textContent = "모든 항목을 채워 주세요. / Please fill in every field."; err.style.display = "block"; return;
+  const native = isNativeKo();   // 한국어 모어 화자에게는 학습자용 문항을 묻지 않음
+  meta.native_ko = native ? 1 : 0;
+  if (native) { meta.study_months = ""; meta.stay_months = ""; meta.topik = ""; }
+  if (!name || !contact || !meta.l1 || !meta.home || !meta.dialect || !meta.age || !meta.gender
+      || (!native && (meta.study_months === "" || meta.stay_months === "" || meta.topik === ""))) {
+    err.textContent = bi("fill_all"); err.style.display = "block"; return;
   }
   err.style.display = "none";
   state.pid = pid; state.meta = meta;
   ensureContext();
-  $("b-bg").disabled = true; $("b-bg").textContent = "마이크 준비 중…";
+  keepAwake();
+  $("b-bg").disabled = true; $("b-bg").textContent = bi("mic_preparing");
   try {
     await initAudio();
   } catch (e) {
-    err.textContent = "마이크를 사용할 수 없습니다 (" + e.name + "). 브라우저 주소창 왼쪽 자물쇠 아이콘에서 마이크를 허용하고, Windows 설정 → 개인 정보 → 마이크에서 앱의 마이크 사용이 켜져 있는지 확인한 뒤 새로고침해 주세요. / Microphone unavailable. Allow the microphone in the browser and in Windows privacy settings, then reload.";
-    err.style.display = "block"; $("b-bg").disabled = false; $("b-bg").textContent = "다음"; return;
+    err.textContent = "마이크를 사용할 수 없습니다 (" + e.name + "). 휴대전화 설정에서 이 브라우저의 마이크 권한을 켠 뒤 새로고침해 주세요." + (t("mic_unavail") ? " / " + t("mic_unavail") : "");
+    err.style.display = "block"; $("b-bg").disabled = false; $("b-bg").textContent = bi("next"); return;
   }
   meta.sample_rate = audio.sampleRate;
   meta.capture = audio.worklet ? "worklet" : "scriptprocessor";
+  meta.phone = isPhone() ? 1 : 0;
+  meta.mic_label = micLabel();
   post({ type: "meta", pid, meta }).catch(() => {});   // 설문은 실패해도 진행
+  // 이름과 연락처를 참여 코드와 짝지은 파일을 따로 올림 (연락용 대응표)
+  const crec = { blob: new Blob(["﻿pid,name,contact\n" + [pid, name, contact].map(csvCell).join(",")], { type: "text/csv" }),
+    filename: `${pid}_contact.csv`, meta: { pid, trial: 0, id: "contact", cond: "contact", sentence: "" } };
+  state.extras.push(crec);
+  queueUpload(crec);
   audio.meterEl = $("mic-meter");
   show("s-mic");
 };
 
 /* ---------- 화면 3: 마이크 점검 ---------- */
+// 점검 녹음이 기준에 못 미치면 해당 경고를 보여 줌. 표시된 경고의 이름을 돌려줌.
+function showMicWarnings(lv) {
+  const quiet = lv.speech_dbfs !== null && lv.speech_dbfs < MIN_SPEECH_DBFS;
+  const w = {
+    "w-bt": btSuspect(),
+    "w-loud": lv.peak >= CLIP_LEVEL,
+    "w-quiet": quiet,
+    "w-noise": !quiet && lv.snr_db !== null && lv.snr_db < MIN_SNR_DB,
+  };
+  Object.keys(w).forEach(id => { $(id).style.display = w[id] ? "block" : "none"; });
+  return Object.keys(w).filter(id => w[id]).map(id => id.slice(2));
+}
+
 $("b-mic-rec").onclick = () => {
   ensureContext(); updateMicInfo();
   $("b-mic-rec").disabled = true; $("mic-result").style.display = "none";
-  $("mic-dot").classList.add("on"); $("mic-status").textContent = "녹음 중… / Recording…";
+  $("mic-dot").classList.add("on"); $("mic-status").textContent = bi("recording");
   startRec();
   setTimeout(() => {
     const blob = stopRec();
+    const lv = analyzeLevels(audio.lastPcm, audio.sampleRate);
+    state.mic = { ...lv, attempts: state.mic.attempts + 1, warnings: showMicWarnings(lv) };
     $("mic-dot").classList.remove("on"); $("mic-status").textContent = "";
     $("mic-audio").src = URL.createObjectURL(blob);
     $("mic-result").style.display = "block"; $("b-mic-rec").disabled = false;
@@ -479,21 +1203,97 @@ $("b-mic-rec").onclick = () => {
 };
 $("b-mic-again").onclick = () => $("b-mic-rec").click();
 $("b-mic-ok").onclick = () => {
-  queueUpload({ blob: state.micCheckBlob, filename: `${state.pid}_miccheck.wav`,
-    meta: { pid: state.pid, trial: 0, id: "miccheck", cond: "miccheck", sentence: "", redo: 0, dur_ms: 3000 } });
-  beginPhase("practice");
+  const dev = deviceInfo();
+  queueUpload({ blob: state.micCheckBlob, filename: `${state.pid}_miccheck${partTag()}.wav`,
+    meta: { pid: state.pid, trial: 0, id: "miccheck", cond: "miccheck", sentence: "", redo: 0, dur_ms: 3000, ...dev } });
+  // 기기·마이크 정보와 점검 결과를 참여자별 CSV 파일로 올림 (자료 선별에 사용)
+  const keys = Object.keys(dev);
+  const rec = { blob: new Blob(["﻿" + keys.join(",") + "\n" + keys.map(k => csvCell(dev[k])).join(",")], { type: "text/csv" }),
+    filename: `${state.pid}_device${partTag()}.csv`,
+    meta: { pid: state.pid, trial: 0, id: "device", cond: "device", sentence: "", ...dev } };
+  state.extras.push(rec);
+  queueUpload(rec);
+  if (state.resuming) { state.resuming = false; continueMain(); }   // 이어서 하는 경우: 마이크 점검 뒤 바로 멈춘 문장으로
+  else afterMic();
 };
+
+/* ---------- 화면 3-1·3-2: 사전 어휘 확인, 단어 익히기 ---------- */
+const FAM_OPTS = [ { v: 2, key: "fam_know" }, { v: 1, key: "fam_seen" }, { v: 0, key: "fam_never" } ];
+
+function afterMic() {
+  if (FAMILIARITY_CHECK && TARGETS.length) { buildFam(); show("s-fam"); }
+  else afterFam();
+}
+function afterFam() {
+  if (PRETRAINING && TARGETS.length) { buildLearn(); show("s-learn"); }
+  else beginPhase("practice");
+}
+
+function buildFam() {
+  const box = $("fam-list"); box.innerHTML = "";
+  shuffleNoAdjacentPair(TARGETS, null).forEach(s => {
+    const row = document.createElement("div"); row.className = "famrow";
+    const w = document.createElement("div"); w.className = "famword"; w.textContent = s.target;
+    const opts = document.createElement("div"); opts.className = "famopts";
+    FAM_OPTS.forEach(o => {
+      const lab = document.createElement("label");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "fam-" + s.id; inp.value = o.v;
+      const ko = document.createElement("span"); ko.textContent = KO[o.key];
+      const en = document.createElement("span"); en.className = "en"; en.textContent = t(o.key);
+      lab.append(inp, ko, en); opts.appendChild(lab);
+    });
+    row.append(w, opts); box.appendChild(row);
+  });
+}
+
+$("b-fam").onclick = () => {
+  const fam = {};
+  for (const s of TARGETS) {
+    const c = document.querySelector(`input[name="fam-${s.id}"]:checked`);
+    if (!c) {
+      $("fam-err").textContent = bi("fam_all");
+      $("fam-err").style.display = "block"; return;
+    }
+    fam[s.id] = Number(c.value);
+  }
+  $("fam-err").style.display = "none";
+  state.fam = fam;
+  // 응답을 참여자별 CSV 파일로 올림 (known: 2 = 뜻을 안다, 1 = 본 적 있음, 0 = 처음 봄).
+  // 같은 값이 각 녹음의 meta.known에도 들어갑니다.
+  const rows = ["pid,id,target,pair,place,coda,known"].concat(
+    TARGETS.map(s => [state.pid, s.id, s.target, s.pair, s.place || "", s.coda || "", fam[s.id]].join(",")));
+  const rec = { blob: new Blob(["﻿" + rows.join("\n")], { type: "text/csv" }),
+    filename: `${state.pid}_familiarity.csv`,
+    meta: { pid: state.pid, trial: 0, id: "familiarity", cond: "familiarity", sentence: "", familiarity: fam } };
+  state.extras.push(rec);
+  queueUpload(rec);
+  afterFam();
+};
+
+function buildLearn() {
+  const box = $("learn-list"); box.innerHTML = ""; box.className = "cards";
+  shuffleNoAdjacentPair(TARGETS, null).forEach(s => {
+    const card = document.createElement("div"); card.className = "card";
+    const w = document.createElement("div"); w.className = "w"; w.textContent = s.target;
+    card.appendChild(w);
+    if (s.gloss) { const g = document.createElement("div"); g.textContent = s.gloss; card.appendChild(g); }
+    const tr = (GLOSS[s.id] || {})[state.lang];
+    if (tr) { const g = document.createElement("div"); g.className = "g"; g.textContent = tr; card.appendChild(g); }
+    if (s.img) { const im = document.createElement("img"); im.src = s.img; im.alt = s.target; card.appendChild(im); }
+    box.appendChild(card);
+  });
+}
+$("b-learn").onclick = () => beginPhase("practice");
 
 /* ---------- 화면 4·5: 시행 ---------- */
 function beginPhase(phase) {
   state.phase = phase; state.idx = 0;
   if (phase === "practice") state.order = PRACTICE.slice();
-  else {
-    let list = [];
-    for (let r = 0; r < REPEATS; r++) list = list.concat(STIMULI.map(s => ({ ...s, rep: r + 1 })));
-    state.order = RANDOMIZE ? shuffle(list) : list;
-  }
+  else state.order = buildMainOrder();
+  saveProgress();
   audio.meterEl = $("trial-meter");
+  keepAwake();
   show("s-trial");
   runTrial();
 }
@@ -504,13 +1304,14 @@ function runTrial() {
   const s = state.order[state.idx];
   const n = state.order.length;
   $("trial-progress").textContent = state.phase === "practice"
-    ? `연습 ${state.idx + 1} / ${n} (Practice)` : `${state.idx + 1} / ${n}`;
+    ? `${bi("practice")} ${state.idx + 1} / ${n}` : `${state.idx + 1} / ${n} · 블록 ${s.block} / ${REPEATS}`;
   $("stimulus").textContent = sentenceOf(s);
-  $("trial-status").textContent = "녹음 중 / Recording";
+  $("trial-status").textContent = bi("recording");
   $("b-next").disabled = true; $("b-redo").disabled = true;
   $("b-redo").style.visibility = state.redoCount < MAX_REDO ? "visible" : "hidden";
   ensureContext();
   state.recStart = performance.now();
+  state.interrupted = false;
   startRec();
   minTimer = setTimeout(() => { $("b-next").disabled = false; $("b-redo").disabled = state.redoCount >= MAX_REDO; }, MIN_REC_MS);
   maxTimer = setTimeout(() => finishTrial(false, true), MAX_REC_MS);
@@ -520,6 +1321,8 @@ function finishTrial(redo, timeout) {
   clearTimeout(minTimer); clearTimeout(maxTimer);
   const dur = Math.round(performance.now() - state.recStart);
   const blob = stopRec();
+  // 실제로 녹음된 길이. dur_ms보다 뚜렷이 짧으면 녹음 중 일부가 빠진 것
+  const wavMs = audio.sampleRate ? Math.round(audio.lastPcm.length / audio.sampleRate * 1000) : 0;
   const s = state.order[state.idx];
   const trialNo = state.idx + 1;
   const tag = state.phase === "practice" ? "practice_" : "";
@@ -527,15 +1330,27 @@ function finishTrial(redo, timeout) {
   // 재녹음을 누르면 지금까지의 녹음은 discarded로 저장되고, 최종 녹음만 기본 파일명을 가짐
   const filename = `${state.pid}_${tag}${pad(trialNo)}_${s.id}${s.rep && REPEATS > 1 ? "_r" + s.rep : ""}${redo ? "_attempt" + attempt + "_discarded" : ""}.wav`;
   const rec = { blob, filename, meta: { pid: state.pid, phase: state.phase, trial: trialNo, id: s.id, cond: s.cond,
-    target: s.target, sentence: sentenceOf(s), attempt, discarded: redo ? 1 : 0, timeout: timeout ? 1 : 0, dur_ms: dur,
+    target: s.target, sentence: sentenceOf(s), rep: s.rep || 0, block: s.block || 0,
+    pair: s.pair || "", place: s.place || "", coda: s.coda || "", known: s.id in state.fam ? state.fam[s.id] : "", attempt, discarded: redo ? 1 : 0, timeout: timeout ? 1 : 0, dur_ms: dur,
+    wav_ms: wavMs, interrupted: state.interrupted ? 1 : 0, part: state.resumes + 1, paused: state.pausedThis ? 1 : 0,
     time: new Date().toISOString() } };
   state.blobs.push(rec);
   queueUpload(rec);
 
   if (redo) { state.redoCount++; runTrial(); return; }   // 같은 자극으로 다시
   state.redoCount = 0;
+  state.pausedThis = false;
   state.idx++;
-  if (state.idx < state.order.length) { runTrial(); return; }
+  saveProgress();
+  if (state.idx < state.order.length) {
+    const next = state.order[state.idx], last = state.order[state.idx - 1];
+    // 블록이 바뀌는 지점에서 BREAK_EVERY_BLOCKS마다 휴식 (휴식 중에는 녹음하지 않음)
+    if (state.phase === "main" && BREAK_EVERY_BLOCKS > 0 && next.block !== last.block && last.block % BREAK_EVERY_BLOCKS === 0) {
+      $("rest-text").textContent = `전체 ${REPEATS}개 블록 가운데 ${last.block}개를 마쳤습니다. 잠시 쉬었다가 준비가 되면 '계속'을 누르세요.`;
+      show("s-rest"); return;
+    }
+    runTrial(); return;
+  }
   if (state.phase === "practice") { $("n-main").textContent = STIMULI.length * REPEATS; show("s-break"); return; }
   finishAll();
 }
@@ -543,21 +1358,33 @@ function finishTrial(redo, timeout) {
 $("b-next").onclick = () => finishTrial(false, false);
 $("b-redo").onclick = () => finishTrial(true, false);
 $("b-break").onclick = () => beginPhase("main");
+$("b-rest").onclick = () => { show("s-trial"); runTrial(); };
+// 잠시 쉬기: 읽던 문장의 녹음은 버리고 휴식 화면으로. '계속'을 누르면 같은 문장부터 다시 녹음함.
+$("b-pause").onclick = () => {
+  clearTimeout(minTimer); clearTimeout(maxTimer);
+  stopRec();
+  state.pausedThis = true;
+  $("rest-text").textContent = "쉬는 중입니다. 녹음은 멈춰 있습니다. 준비가 되면 '계속'을 눌러 같은 문장부터 다시 시작하세요.";
+  show("s-rest");
+};
 
 /* ---------- 화면 6: 완료 ---------- */
 async function finishAll() {
   show("s-done");
+  clearProgress();
+  $("done-pid").textContent = state.pid;
   cancelAnimationFrame(audio.raf);
   if (audio.stream) audio.stream.getTracks().forEach(t => t.stop());
-  $("done-status").textContent = "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요. / Sending files, please keep this window open.";
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} }
+  $("done-status").textContent = bi("sending");
   await Promise.all(uploads);
-  try { await post({ type: "done", pid: state.pid, n: state.blobs.length, failed: state.failed.map(f => f.filename) }); } catch (e) {}
+  try { await post({ type: "done", pid: state.pid, n: state.blobs.length, failed: state.failed.map(f => f.filename), familiarity: state.fam }); } catch (e) {}
   if (state.failed.length === 0 && UPLOAD_URL) {
-    $("done-status").textContent = "전송이 완료되었습니다. 창을 닫아도 됩니다. / All files sent. You may close this window.";
+    $("done-status").textContent = bi("sent");
     return;
   }
   $("done-status").textContent = "";
-  const list = UPLOAD_URL ? state.failed : state.blobs;
+  const list = UPLOAD_URL ? state.failed : state.extras.concat(state.blobs);
   const box = $("fail-links");
   list.forEach(rec => {
     const a = document.createElement("a");
