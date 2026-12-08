@@ -147,8 +147,6 @@
   <h2>참여자 정보 <span class="en" data-i18n="bg_title"></span></h2>
   <label>이름 <span class="en" data-i18n="q_name"></span></label>
   <input type="text" id="q-name" autocomplete="name">
-  <label>참가자 번호 (연구자에게 받은 번호) <span class="en" data-i18n="q_no"></span></label>
-  <input type="text" id="q-no" inputmode="numeric" maxlength="4">
   <label>연락처 (이메일 또는 카카오톡 아이디) <span class="en" data-i18n="q_contact"></span></label>
   <input type="text" id="q-contact">
   <p class="en" data-i18n="q_contact_note" style="margin-top:6px"></p>
@@ -411,7 +409,7 @@ const LANGS = [
 const KO = {
   next: "다음", start: "시작", cont: "계속", rec3: "녹음 시작 (3초)", mic_ok: "네, 잘 들립니다", redo: "다시 녹음",
   select: "선택", female: "여성", male: "남성", other_gender: "기타·응답 안 함", none: "없음",
-  mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", recording: "녹음 중",
+  mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", reg_fail: "참가자 번호를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.", recording: "녹음 중",
   sending: "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요.", sent: "전송이 완료되었습니다. 창을 닫아도 됩니다.",
   fam_all: "모든 단어에 답해 주세요.", practice: "연습",
   fam_know: "뜻을 알고 있었다", fam_never: "뜻을 몰랐다",
@@ -438,7 +436,6 @@ const I18N = {
     agree: "I have read the above and agree to take part.",
     bg_title: "About you", q_l1: "Native language",
     q_name: "Name", q_contact: "Contact (e-mail or KakaoTalk ID)",
-    q_no: "Participant number (given by the researcher)",
     q_contact_note: "Used only to contact you about this study, for example if a recording needs to be redone.",
     q_home: "Where you are from (country, region or city)",
     q_dialect: "Languages or dialects you speak at home (optional)",
@@ -470,7 +467,7 @@ const I18N = {
     sending_title: "Sending your files. Please do not close this page.", retry_send: "Send again",
     next: "Next", start: "Start", cont: "Continue", rec3: "Start recording (3 s)", mic_ok: "Yes, it is clear", redo: "Record again",
     select: "Select", female: "Female", male: "Male", other_gender: "Other / prefer not to say", none: "None",
-    mic_preparing: "Preparing the microphone…", fill_all: "Please fill in every field.",
+    mic_preparing: "Preparing the microphone…", fill_all: "Please fill in every field.", reg_fail: "Could not get a participant number. Please check your internet connection and tap again.",
     mic_unavail: "Microphone unavailable. Allow the microphone for this browser in your phone's settings, then reload the page.",
     recording: "Recording", sending: "Sending files, please keep this window open.", sent: "All files sent. You may close this window.",
     fam_all: "Please answer for every word.", practice: "Practice",
@@ -495,7 +492,6 @@ const I18N = {
     agree: "我已阅读以上内容，并同意参加。",
     bg_title: "参加者信息", q_l1: "母语",
     q_name: "姓名", q_contact: "联系方式（电子邮箱或 KakaoTalk ID）",
-    q_no: "参与者编号（研究者告诉您的号码）",
     q_contact_note: "仅用于与本研究有关的联系，例如需要重新录音时。",
     q_home: "您来自哪里（国家、省或城市）",
     q_dialect: "在家里使用的语言或方言（选填）",
@@ -527,7 +523,7 @@ const I18N = {
     sending_title: "正在发送文件，请不要关闭此页面。", retry_send: "重新发送",
     next: "下一步", start: "开始", cont: "继续", rec3: "开始录音（3秒）", mic_ok: "是的，听得清楚", redo: "重新录音",
     select: "请选择", female: "女", male: "男", other_gender: "其他／不愿回答", none: "无",
-    mic_preparing: "正在准备麦克风…", fill_all: "请填写所有项目。",
+    mic_preparing: "正在准备麦克风…", fill_all: "请填写所有项目。", reg_fail: "未能获取参与者编号。请检查网络连接后再点一次。",
     mic_unavail: "无法使用麦克风。请在手机设置中允许此浏览器使用麦克风，然后刷新页面。",
     recording: "正在录音", sending: "正在发送录音文件，请不要关闭窗口。", sent: "发送完成，可以关闭窗口了。",
     fam_all: "请回答所有词语。", practice: "练习",
@@ -552,7 +548,6 @@ const I18N = {
     agree: "Tôi đã đọc nội dung trên và đồng ý tham gia.",
     bg_title: "Thông tin người tham gia", q_l1: "Tiếng mẹ đẻ",
     q_name: "Họ và tên", q_contact: "Liên hệ (e-mail hoặc ID KakaoTalk)",
-    q_no: "Số người tham gia (do nhà nghiên cứu cung cấp)",
     q_contact_note: "Chỉ dùng để liên hệ với bạn về nghiên cứu này, ví dụ khi cần ghi âm lại.",
     q_home: "Quê quán (quốc gia, tỉnh hoặc thành phố)",
     q_dialect: "Ngôn ngữ hoặc phương ngữ bạn dùng ở nhà (không bắt buộc)",
@@ -584,7 +579,7 @@ const I18N = {
     sending_title: "Đang gửi tệp. Xin đừng đóng trang này.", retry_send: "Gửi lại",
     next: "Tiếp", start: "Bắt đầu", cont: "Tiếp tục", rec3: "Bắt đầu ghi âm (3 giây)", mic_ok: "Có, nghe rõ", redo: "Ghi âm lại",
     select: "Chọn", female: "Nữ", male: "Nam", other_gender: "Khác / không muốn trả lời", none: "Không có",
-    mic_preparing: "Đang chuẩn bị micro…", fill_all: "Hãy điền tất cả các mục.",
+    mic_preparing: "Đang chuẩn bị micro…", fill_all: "Hãy điền tất cả các mục.", reg_fail: "Không lấy được số người tham gia. Hãy kiểm tra kết nối Internet rồi bấm lại.",
     mic_unavail: "Không dùng được micro. Hãy cho phép trình duyệt này dùng micro trong phần cài đặt của điện thoại, rồi tải lại trang.",
     recording: "Đang ghi âm", sending: "Đang gửi tệp ghi âm, xin đừng đóng cửa sổ.", sent: "Đã gửi xong. Bạn có thể đóng cửa sổ.",
     fam_all: "Hãy trả lời cho tất cả các từ.", practice: "Luyện tập",
@@ -609,7 +604,6 @@ const I18N = {
     agree: "J’ai lu ce qui précède et j’accepte de participer.",
     bg_title: "Informations sur le participant", q_l1: "Langue maternelle",
     q_name: "Nom et prénom", q_contact: "Contact (e-mail ou identifiant KakaoTalk)",
-    q_no: "Numéro de participant (donné par le chercheur)",
     q_contact_note: "Utilisé uniquement pour vous contacter au sujet de cette étude, par exemple si un enregistrement doit être refait.",
     q_home: "Région d’origine (pays, région ou ville)",
     q_dialect: "Langues ou dialectes parlés à la maison (facultatif)",
@@ -641,7 +635,7 @@ const I18N = {
     sending_title: "Envoi des fichiers en cours. Ne fermez pas cette page.", retry_send: "Renvoyer",
     next: "Suivant", start: "Commencer", cont: "Continuer", rec3: "Enregistrer (3 s)", mic_ok: "Oui, c’est clair", redo: "Réenregistrer",
     select: "Choisir", female: "Femme", male: "Homme", other_gender: "Autre / ne souhaite pas répondre", none: "Aucun",
-    mic_preparing: "Préparation du microphone…", fill_all: "Veuillez remplir tous les champs.",
+    mic_preparing: "Préparation du microphone…", fill_all: "Veuillez remplir tous les champs.", reg_fail: "Impossible d’obtenir un numéro de participant. Vérifiez votre connexion Internet, puis appuyez de nouveau.",
     mic_unavail: "Microphone indisponible. Autorisez le microphone pour ce navigateur dans les réglages du téléphone, puis rechargez la page.",
     recording: "Enregistrement en cours", sending: "Envoi des fichiers en cours, ne fermez pas cette fenêtre.", sent: "Tous les fichiers ont été envoyés. Vous pouvez fermer cette fenêtre.",
     fam_all: "Veuillez répondre pour chaque mot.", practice: "Entraînement",
@@ -666,7 +660,6 @@ const I18N = {
     agree: "Я прочитал(а) текст выше и согласен (согласна) участвовать.",
     bg_title: "Сведения об участнике", q_l1: "Родной язык",
     q_name: "Имя и фамилия", q_contact: "Контакт (e-mail или ID в KakaoTalk)",
-    q_no: "Номер участника (его сообщил исследователь)",
     q_contact_note: "Используется только для связи с вами по поводу этого исследования, например если запись нужно будет повторить.",
     q_home: "Откуда вы родом (страна, регион или город)",
     q_dialect: "Языки или диалекты, на которых вы говорите дома (необязательно)",
@@ -698,7 +691,7 @@ const I18N = {
     sending_title: "Файлы отправляются. Пожалуйста, не закрывайте эту страницу.", retry_send: "Отправить ещё раз",
     next: "Далее", start: "Начать", cont: "Продолжить", rec3: "Начать запись (3 с)", mic_ok: "Да, слышно хорошо", redo: "Записать заново",
     select: "Выберите", female: "Женский", male: "Мужской", other_gender: "Другое / не хочу отвечать", none: "Нет",
-    mic_preparing: "Подготовка микрофона…", fill_all: "Пожалуйста, заполните все поля.",
+    mic_preparing: "Подготовка микрофона…", fill_all: "Пожалуйста, заполните все поля.", reg_fail: "Не удалось получить номер участника. Проверьте подключение к интернету и нажмите ещё раз.",
     mic_unavail: "Микрофон недоступен. Разрешите этому браузеру доступ к микрофону в настройках телефона, затем обновите страницу.",
     recording: "Идёт запись", sending: "Файлы отправляются, не закрывайте окно.", sent: "Все файлы отправлены. Окно можно закрыть.",
     fam_all: "Пожалуйста, ответьте по каждому слову.", practice: "Тренировка",
@@ -723,7 +716,6 @@ const I18N = {
     agree: "Yukarıdakileri okudum ve katılmayı kabul ediyorum.",
     bg_title: "Katılımcı bilgileri", q_l1: "Ana dil",
     q_name: "Ad soyad", q_contact: "İletişim (e-posta veya KakaoTalk kimliği)",
-    q_no: "Katılımcı numarası (araştırmacının verdiği numara)",
     q_contact_note: "Yalnızca bu çalışmayla ilgili olarak, örneğin bir kaydın yenilenmesi gerekirse, sizinle iletişim kurmak için kullanılır.",
     q_home: "Memleketiniz (ülke, bölge veya şehir)",
     q_dialect: "Evde konuştuğunuz diller veya lehçeler (isteğe bağlı)",
@@ -755,7 +747,7 @@ const I18N = {
     sending_title: "Dosyalar gönderiliyor. Lütfen bu sayfayı kapatmayın.", retry_send: "Yeniden gönder",
     next: "İleri", start: "Başla", cont: "Devam", rec3: "Kaydı başlat (3 sn)", mic_ok: "Evet, net duyuluyor", redo: "Yeniden kaydet",
     select: "Seçiniz", female: "Kadın", male: "Erkek", other_gender: "Diğer / belirtmek istemiyorum", none: "Yok",
-    mic_preparing: "Mikrofon hazırlanıyor…", fill_all: "Lütfen tüm alanları doldurun.",
+    mic_preparing: "Mikrofon hazırlanıyor…", fill_all: "Lütfen tüm alanları doldurun.", reg_fail: "Katılımcı numarası alınamadı. İnternet bağlantınızı kontrol edip tekrar dokunun.",
     mic_unavail: "Mikrofon kullanılamıyor. Telefon ayarlarından bu tarayıcıya mikrofon izni verin, sonra sayfayı yenileyin.",
     recording: "Kaydediliyor", sending: "Dosyalar gönderiliyor, lütfen pencereyi kapatmayın.", sent: "Tüm dosyalar gönderildi. Pencereyi kapatabilirsiniz.",
     fam_all: "Lütfen her kelime için yanıt verin.", practice: "Alıştırma",
@@ -1008,14 +1000,14 @@ function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; 
 //   성별: F, M, X
 //   녹음 파일 이름은  참여코드_자극_회차.wav  입니다.   예) LK20M_ip_1.wav
 //
-//   참가자 번호: 연구자가 참여자에게 번호를 알려 주고, 참여자가 설문 화면의 '참가자 번호' 칸에 적습니다.
-//     번호가 있으면 코드는  L + 언어 + 번호 _ 나이 + 성별  이 됩니다.   예) LK01_20M  →  LK01_20M_ip_1.wav
-//     주소 끝에 ?no=01 을 붙여 보내면 그 번호가 칸에 미리 들어가고 참여자는 고칠 수 없습니다.
-//     (번호는 이 페이지가 스스로 매길 수 없습니다. 참여자마다 각자의 휴대전화에서 따로 실행되기 때문입니다.)
-//   REQUIRE_NO = true 이면 번호를 적어야 다음으로 넘어갑니다. false 이면 비워 둘 수 있고, 그때 코드는 LK20M 입니다.
-//   주의: 번호가 없으면 언어·나이·성별이 같은 참여자끼리 코드가 같아져(예: 둘 다 LK20M) 파일 이름이 완전히 겹칩니다.
-//   UNIQUE_SUFFIX = true 이면 번호가 없는 참여자의 코드 끝에 무작위 4자를 붙입니다.   예) LK20M_7QFD
-const REQUIRE_NO = true;
+//   참가자 번호: 참여자가 적지 않습니다. 설문을 마치고 '다음'을 누르면 받는 쪽(Apps Script)이
+//     언어 집단별로 온 순서대로 01, 02, 03 … 을 매겨 돌려줍니다 (한국어 화자 첫 사람 = LK01, 중국어 화자 첫 사람 = LC01).
+//     코드는  L + 언어 + 번호 _ 나이 + 성별  입니다.   예) LK01_20M  →  LK01_20M_ip_1.wav
+//     - 번호를 받으려면 인터넷 연결이 필요합니다. 받지 못하면 안내를 보여 주고 다음으로 넘어가지 않습니다.
+//     - 설문만 하고 그만둔 사람의 번호는 비게 됩니다 (예: 01, 02, 04). 시험 삼아 해 본 것도 번호를 씁니다.
+//       배포 직전에 Apps Script 편집기에서 resetNumbers 함수를 한 번 실행하면 01부터 다시 시작합니다.
+//     - 주소 끝에 ?no=07 을 붙이면 자동 번호 대신 그 번호를 씁니다.
+//     - UPLOAD_URL이 비어 있으면(시험용) 번호 대신 무작위 4자를 씁니다.
 // 나이는 참여자가 적지 않고, 고른 출생 연도에서 자동으로 계산합니다:  나이 = 참여한 해 − 태어난 해
 //   (생일을 묻지 않으므로 만 나이와 한 살 차이가 날 수 있습니다.)
 //   participant.csv에는 birth_year(출생 연도)와 age(계산한 나이)가 모두 들어가고, 참여 코드에는 나이가 들어갑니다.
@@ -1023,7 +1015,6 @@ const REQUIRE_NO = true;
 //   OLDEST_BIRTH_YEAR: 목록에 나오는 가장 이른 출생 연도.
 const MIN_AGE = 19;
 const OLDEST_BIRTH_YEAR = 1960;
-const UNIQUE_SUFFIX = false;
 // 주소 끝에 ?pid=아무코드 를 붙이면 자동 코드 대신 그 값을 그대로 씁니다.
 const LANG_LETTER = { zh: "C", vi: "V", en: "E", fr: "F", ru: "R", tr: "T", ko: "X" };
 const URL_NO = (new URLSearchParams(location.search).get("no") || "").replace(/[^0-9]/g, "").slice(0, 4);
@@ -1039,7 +1030,7 @@ function participantLabel(meta, native) {
   const lang = "L" + (native ? "K" : (LANG_LETTER[state.lang] || "X"));
   const who = String(meta.age).replace(/[^0-9]/g, "") + (meta.gender || "X");
   if (meta.no) return `${lang}${meta.no}_${who}`;
-  return UNIQUE_SUFFIX ? `${lang}${who}_${RAND_CODE}` : `${lang}${who}`;
+  return `${lang}${RAND_CODE}_${who}`;
 }
 
 function isPhone() {
@@ -1230,12 +1221,10 @@ function ageFromBirth(y) { return y ? String(new Date().getFullYear() - Number(y
   for (let y = last; y >= OLDEST_BIRTH_YEAR; y--) { const o = document.createElement("option"); o.value = String(y); o.textContent = String(y); sel.appendChild(o); }
   sel.onchange = () => { $("age-out").textContent = sel.value ? "나이 (Age): " + ageFromBirth(sel.value) : ""; };
 })();
-if (URL_NO) { $("q-no").value = URL_NO.padStart(2, "0"); $("q-no").readOnly = true; }
 $("b-bg").onclick = async () => {
   let pid = URL_PID;   // 주소에 ?pid=가 있으면 그 값, 없으면 설문 확인 뒤 아래에서 자동으로 만듦
   const name = $("q-name").value.trim(), contact = $("q-contact").value.trim();
-  const noRaw = (URL_NO || $("q-no").value).replace(/[^0-9]/g, "").slice(0, 4);
-  const no = noRaw ? noRaw.padStart(2, "0") : "";
+  let no = URL_NO ? URL_NO.padStart(2, "0") : (state.regNo || "");
   const meta = {
     pid, no, name, contact, l1: $("q-l1").value.trim(), home: $("q-home").value.trim(), dialect: $("q-dialect").value.trim(), birth_year: $("q-birth").value, age: ageFromBirth($("q-birth").value), gender: $("q-gender").value,
     study_months: $("q-study").value, stay_months: $("q-stay").value,
@@ -1246,17 +1235,31 @@ $("b-bg").onclick = async () => {
   const native = isNativeKo();   // 한국어 모어 화자에게는 학습자용 문항을 묻지 않음
   meta.native_ko = native ? 1 : 0;
   if (native) { meta.study_months = ""; meta.stay_months = ""; meta.topik = ""; }
-  if (!name || (REQUIRE_NO && !URL_PID && !no) || !contact || !meta.l1 || !meta.home || !meta.age || !meta.gender
+  if (!name || !contact || !meta.l1 || !meta.home || !meta.age || !meta.gender
       || (!native && (meta.study_months === "" || meta.stay_months === "" || meta.topik === ""))) {
     err.textContent = bi("fill_all"); err.style.display = "block"; return;
   }
   err.style.display = "none";
-  if (!pid) pid = participantLabel(meta, native);   // 예: LK01_20M, 번호가 없으면 LK20M
+  ensureContext();   // 누른 직후에 해야 함 (아래에서 번호를 기다린 뒤에 하면 일부 휴대전화에서 소리 장치가 켜지지 않음)
+  $("b-bg").disabled = true; $("b-bg").textContent = bi("mic_preparing");
+  // 참가자 번호를 받는 쪽에서 받아 옴 (언어 집단별 순번). 한 번 받은 번호는 다시 눌러도 그대로 씀.
+  if (!pid && !no && UPLOAD_URL) {
+    try {
+      const group = native ? "K" : (LANG_LETTER[state.lang] || "X");
+      const r = await post({ type: "register", group });
+      no = String(r.no || "").replace(/[^0-9]/g, "");
+      if (!no) throw new Error("no number");
+      state.regNo = no;
+    } catch (e) {
+      err.textContent = bi("reg_fail"); err.style.display = "block";
+      $("b-bg").disabled = false; $("b-bg").textContent = bi("next"); return;
+    }
+  }
+  meta.no = no;
+  if (!pid) pid = participantLabel(meta, native);   // 예: LK01_20M
   meta.pid = pid;
   state.pid = pid; state.meta = meta;
-  ensureContext();
   keepAwake();
-  $("b-bg").disabled = true; $("b-bg").textContent = bi("mic_preparing");
   try {
     await initAudio();
   } catch (e) {
