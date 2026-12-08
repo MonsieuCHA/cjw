@@ -147,6 +147,8 @@
   <h2>참여자 정보 <span class="en" data-i18n="bg_title"></span></h2>
   <label>이름 <span class="en" data-i18n="q_name"></span></label>
   <input type="text" id="q-name" autocomplete="name">
+  <label>참가자 번호 (연구자에게 받은 번호) <span class="en" data-i18n="q_no"></span></label>
+  <input type="text" id="q-no" inputmode="numeric" maxlength="4">
   <label>연락처 (이메일 또는 카카오톡 아이디) <span class="en" data-i18n="q_contact"></span></label>
   <input type="text" id="q-contact">
   <p class="en" data-i18n="q_contact_note" style="margin-top:6px"></p>
@@ -154,10 +156,11 @@
   <input type="text" id="q-l1">
   <label>출신 지역 (나라, 지역·도시) <span class="en" data-i18n="q_home"></span></label>
   <input type="text" id="q-home">
-  <label>집에서 쓰는 말·방언 <span class="en" data-i18n="q_dialect"></span></label>
+  <label>집에서 쓰는 말·방언 (선택) <span class="en" data-i18n="q_dialect"></span></label>
   <input type="text" id="q-dialect">
-  <label>나이 <span class="en" data-i18n="q_age"></span></label>
-  <input type="number" id="q-age" min="15" max="90">
+  <label>태어난 해 (출생 연도) <span class="en" data-i18n="q_birth"></span></label>
+  <select id="q-birth"><option value="">선택</option></select>
+  <p id="age-out" style="margin-top:6px"></p>
   <label>성별 <span class="en" data-i18n="q_gender"></span></label>
   <select id="q-gender">
     <option value="" data-bi="select">선택</option>
@@ -194,7 +197,7 @@
   <h2>마이크 확인 <span class="en" data-i18n="mic_title"></span></h2>
   <p>버튼을 누르고 3초 동안 <strong>"안녕하세요, 저는 학생입니다"</strong>라고 말해 주세요. 그 다음 녹음을 들어 보세요.</p>
   <p class="en" data-i18n="mic_instr"></p>
-  <p>휴대전화를 책이나 컵에 기대어 책상에 세워 두고, 입에서 15cm쯤 떨어뜨려 주세요. 끝날 때까지 같은 거리를 유지하고, 문장을 읽는 동안에는 휴대전화를 만지지 마세요. 마이크를 가리지 마세요.</p>
+  <p>휴대전화를 손에 들고 입에서 10cm쯤 떨어뜨려 주세요. 끝날 때까지 같은 거리를 유지하고, 문장을 읽는 동안에는 휴대전화를 움직이지 마세요. 마이크를 가리지 마세요.</p>
   <p class="en" data-i18n="chk_hold"></p>
   <!-- 마이크 목록: 기기가 기본으로 잡은 마이크를 자동으로 쓰므로 평소에는 숨김. 소리가 전혀 들어오지 않을 때만 나타남 -->
   <div id="mic-picker" style="display:none">
@@ -363,7 +366,7 @@ const STIMULI = [
 const REPEATS = 10;          // 각 자극 반복 횟수
 const RANDOMIZE = true;     // 참가자별 무작위 순서
 const MIN_REC_MS = 1000;    // 이 시간 전에는 '다음' 비활성
-const MAX_REC_MS = 30000;   // 상한, 넘으면 자동 종료
+const MAX_REC_MS = 30000;   // 상한. 넘으면 그 녹음은 버리고 멈춤 화면으로 감 (다음 문장으로 넘어가지 않음). '계속'을 누르면 같은 문장부터 다시 녹음
 // 본 시행은 REPEATS개의 블록으로 진행됩니다. 한 블록에 모든 자극이 한 번씩 나오고,
 // RANDOMIZE가 true이면 블록 안에서 순서를 섞되 같은 쌍의 두 단어는 연달아 나오지 않습니다.
 const BREAK_EVERY_BLOCKS = 2;     // 이 블록 수마다 휴식 화면. 0이면 휴식 없음
@@ -425,7 +428,7 @@ const I18N = {
     chk_bt: "Disconnect Bluetooth earphones and speakers and use the phone's own microphone.",
     chk_wifi: "Connect to Wi-Fi. Sending the recordings uses a lot of data.",
     chk_dnd: "Turn on Do Not Disturb so that calls and notifications do not interrupt the recording.",
-    chk_hold: "Stand the phone on a desk, leaning against a book or a cup, about 15 cm from your mouth. Keep the same distance until the end, and do not touch the phone while you are reading a sentence. Do not cover the microphone.",
+    chk_hold: "Hold the phone in your hand, about 10 cm from your mouth. Keep the same distance until the end, and do not move the phone while you are reading a sentence. Do not cover the microphone.",
     not_phone: "This experiment is meant for smartphones. Please open this page on your phone.",
     warn_bt: "A Bluetooth microphone seems to be in use. Disconnect it, then record again.",
     warn_noise: "There is a lot of background noise. Move to a quieter place or turn off fans, music and TV, then record again.",
@@ -435,10 +438,11 @@ const I18N = {
     agree: "I have read the above and agree to take part.",
     bg_title: "About you", q_l1: "Native language",
     q_name: "Name", q_contact: "Contact (e-mail or KakaoTalk ID)",
+    q_no: "Participant number (given by the researcher)",
     q_contact_note: "Used only to contact you about this study, for example if a recording needs to be redone.",
     q_home: "Where you are from (country, region or city)",
-    q_dialect: "Languages or dialects you speak at home",
-    q_age: "Age", q_gender: "Gender", q_study: "Months of Korean study", q_stay: "Months living in Korea",
+    q_dialect: "Languages or dialects you speak at home (optional)",
+    q_birth: "Year of birth", q_gender: "Gender", q_study: "Months of Korean study", q_stay: "Months living in Korea",
     q_topik: "TOPIK level", q_other: "Other foreign languages you have learned",
     mic_title: "Microphone check",
     mic_instr: "Press the button and say the sentence above for 3 seconds. Then listen to the recording.",
@@ -481,7 +485,7 @@ const I18N = {
     chk_bt: "请断开蓝牙耳机和蓝牙音箱，使用手机自带的麦克风。",
     chk_wifi: "请连接 Wi-Fi。发送录音文件会使用较多流量。",
     chk_dnd: "请打开勿扰模式，以免来电和通知打断录音。",
-    chk_hold: "请把手机靠在书或杯子上立在桌上，离嘴约15厘米。请一直保持相同的距离，朗读句子时不要触碰手机，也不要挡住麦克风。",
+    chk_hold: "请用手拿着手机，离嘴约10厘米。请一直保持相同的距离，朗读句子时不要移动手机，也不要挡住麦克风。",
     not_phone: "本实验需要用智能手机参加。请用手机打开此页面。",
     warn_bt: "似乎正在使用蓝牙麦克风。请断开蓝牙后重新录音。",
     warn_noise: "周围噪音较大。请换到更安静的地方，或关掉风扇、音乐和电视后重新录音。",
@@ -491,10 +495,11 @@ const I18N = {
     agree: "我已阅读以上内容，并同意参加。",
     bg_title: "参加者信息", q_l1: "母语",
     q_name: "姓名", q_contact: "联系方式（电子邮箱或 KakaoTalk ID）",
+    q_no: "参与者编号（研究者告诉您的号码）",
     q_contact_note: "仅用于与本研究有关的联系，例如需要重新录音时。",
     q_home: "您来自哪里（国家、省或城市）",
-    q_dialect: "在家里使用的语言或方言",
-    q_age: "年龄", q_gender: "性别", q_study: "学习韩语的时间（月）", q_stay: "在韩国居住的时间（月）",
+    q_dialect: "在家里使用的语言或方言（选填）",
+    q_birth: "出生年份", q_gender: "性别", q_study: "学习韩语的时间（月）", q_stay: "在韩国居住的时间（月）",
     q_topik: "TOPIK 等级", q_other: "除韩语以外学过的外语",
     mic_title: "麦克风测试",
     mic_instr: "请按下按钮，用3秒钟说出上面的句子，然后听一听录音。",
@@ -537,7 +542,7 @@ const I18N = {
     chk_bt: "Hãy ngắt kết nối tai nghe và loa Bluetooth, dùng micro của chính điện thoại.",
     chk_wifi: "Hãy kết nối Wi-Fi. Việc gửi bản ghi âm dùng khá nhiều dữ liệu.",
     chk_dnd: "Hãy bật chế độ Không làm phiền để cuộc gọi và thông báo không làm gián đoạn việc ghi âm.",
-    chk_hold: "Hãy dựng điện thoại trên bàn, tựa vào quyển sách hoặc cái cốc, cách miệng khoảng 15 cm. Hãy giữ nguyên khoảng cách đó đến khi kết thúc và đừng chạm vào điện thoại trong lúc đọc câu. Đừng che micro.",
+    chk_hold: "Hãy cầm điện thoại trên tay, cách miệng khoảng 10 cm. Hãy giữ nguyên khoảng cách đó đến khi kết thúc và đừng di chuyển điện thoại trong lúc đọc câu. Đừng che micro.",
     not_phone: "Thí nghiệm này dành cho điện thoại thông minh. Hãy mở trang này trên điện thoại của bạn.",
     warn_bt: "Có vẻ bạn đang dùng micro Bluetooth. Hãy ngắt kết nối rồi ghi âm lại.",
     warn_noise: "Xung quanh khá ồn. Hãy chuyển sang nơi yên tĩnh hơn hoặc tắt quạt, nhạc và tivi rồi ghi âm lại.",
@@ -547,10 +552,11 @@ const I18N = {
     agree: "Tôi đã đọc nội dung trên và đồng ý tham gia.",
     bg_title: "Thông tin người tham gia", q_l1: "Tiếng mẹ đẻ",
     q_name: "Họ và tên", q_contact: "Liên hệ (e-mail hoặc ID KakaoTalk)",
+    q_no: "Số người tham gia (do nhà nghiên cứu cung cấp)",
     q_contact_note: "Chỉ dùng để liên hệ với bạn về nghiên cứu này, ví dụ khi cần ghi âm lại.",
     q_home: "Quê quán (quốc gia, tỉnh hoặc thành phố)",
-    q_dialect: "Ngôn ngữ hoặc phương ngữ bạn dùng ở nhà",
-    q_age: "Tuổi", q_gender: "Giới tính", q_study: "Thời gian học tiếng Hàn (tháng)", q_stay: "Thời gian sống ở Hàn Quốc (tháng)",
+    q_dialect: "Ngôn ngữ hoặc phương ngữ bạn dùng ở nhà (không bắt buộc)",
+    q_birth: "Năm sinh", q_gender: "Giới tính", q_study: "Thời gian học tiếng Hàn (tháng)", q_stay: "Thời gian sống ở Hàn Quốc (tháng)",
     q_topik: "Cấp TOPIK", q_other: "Các ngoại ngữ khác đã học ngoài tiếng Hàn",
     mic_title: "Kiểm tra micro",
     mic_instr: "Bấm nút và nói câu ở trên trong 3 giây. Sau đó hãy nghe lại bản ghi âm.",
@@ -593,7 +599,7 @@ const I18N = {
     chk_bt: "Déconnectez les écouteurs et enceintes Bluetooth et utilisez le micro du téléphone.",
     chk_wifi: "Connectez-vous au Wi-Fi. L’envoi des enregistrements consomme beaucoup de données.",
     chk_dnd: "Activez le mode Ne pas déranger pour que les appels et les notifications n’interrompent pas l’enregistrement.",
-    chk_hold: "Posez le téléphone debout sur un bureau, appuyé contre un livre ou une tasse, à environ 15 cm de votre bouche. Gardez la même distance jusqu’à la fin et ne touchez pas le téléphone pendant que vous lisez une phrase. Ne couvrez pas le micro.",
+    chk_hold: "Tenez le téléphone dans la main, à environ 10 cm de votre bouche. Gardez la même distance jusqu’à la fin et ne bougez pas le téléphone pendant que vous lisez une phrase. Ne couvrez pas le micro.",
     not_phone: "Cette expérience est prévue pour smartphone. Veuillez ouvrir cette page sur votre téléphone.",
     warn_bt: "Un micro Bluetooth semble être utilisé. Déconnectez-le, puis enregistrez de nouveau.",
     warn_noise: "Il y a beaucoup de bruit de fond. Installez-vous dans un endroit plus calme ou éteignez ventilateur, musique et télévision, puis enregistrez de nouveau.",
@@ -603,10 +609,11 @@ const I18N = {
     agree: "J’ai lu ce qui précède et j’accepte de participer.",
     bg_title: "Informations sur le participant", q_l1: "Langue maternelle",
     q_name: "Nom et prénom", q_contact: "Contact (e-mail ou identifiant KakaoTalk)",
+    q_no: "Numéro de participant (donné par le chercheur)",
     q_contact_note: "Utilisé uniquement pour vous contacter au sujet de cette étude, par exemple si un enregistrement doit être refait.",
     q_home: "Région d’origine (pays, région ou ville)",
-    q_dialect: "Langues ou dialectes parlés à la maison",
-    q_age: "Âge", q_gender: "Genre", q_study: "Durée d’apprentissage du coréen (en mois)", q_stay: "Durée de séjour en Corée (en mois)",
+    q_dialect: "Langues ou dialectes parlés à la maison (facultatif)",
+    q_birth: "Année de naissance", q_gender: "Genre", q_study: "Durée d’apprentissage du coréen (en mois)", q_stay: "Durée de séjour en Corée (en mois)",
     q_topik: "Niveau TOPIK", q_other: "Autres langues étrangères apprises, en dehors du coréen",
     mic_title: "Test du microphone",
     mic_instr: "Appuyez sur le bouton et dites la phrase ci-dessus pendant 3 secondes. Écoutez ensuite l’enregistrement.",
@@ -649,7 +656,7 @@ const I18N = {
     chk_bt: "Отключите Bluetooth-наушники и колонки и используйте встроенный микрофон телефона.",
     chk_wifi: "Подключитесь к Wi-Fi. Отправка записей расходует много трафика.",
     chk_dnd: "Включите режим «Не беспокоить», чтобы звонки и уведомления не прерывали запись.",
-    chk_hold: "Поставьте телефон на стол, прислонив к книге или чашке, примерно в 15 см ото рта. Сохраняйте это расстояние до конца и не трогайте телефон, пока читаете предложение. Не закрывайте микрофон.",
+    chk_hold: "Держите телефон в руке, примерно в 10 см ото рта. Сохраняйте это расстояние до конца и не двигайте телефон, пока читаете предложение. Не закрывайте микрофон.",
     not_phone: "Этот эксперимент рассчитан на смартфон. Пожалуйста, откройте эту страницу на телефоне.",
     warn_bt: "Похоже, используется Bluetooth-микрофон. Отключите его и запишите ещё раз.",
     warn_noise: "Вокруг слишком шумно. Перейдите в более тихое место или выключите вентилятор, музыку и телевизор, затем запишите ещё раз.",
@@ -659,10 +666,11 @@ const I18N = {
     agree: "Я прочитал(а) текст выше и согласен (согласна) участвовать.",
     bg_title: "Сведения об участнике", q_l1: "Родной язык",
     q_name: "Имя и фамилия", q_contact: "Контакт (e-mail или ID в KakaoTalk)",
+    q_no: "Номер участника (его сообщил исследователь)",
     q_contact_note: "Используется только для связи с вами по поводу этого исследования, например если запись нужно будет повторить.",
     q_home: "Откуда вы родом (страна, регион или город)",
-    q_dialect: "Языки или диалекты, на которых вы говорите дома",
-    q_age: "Возраст", q_gender: "Пол", q_study: "Сколько месяцев вы изучаете корейский язык", q_stay: "Сколько месяцев вы живёте в Корее",
+    q_dialect: "Языки или диалекты, на которых вы говорите дома (необязательно)",
+    q_birth: "Год рождения", q_gender: "Пол", q_study: "Сколько месяцев вы изучаете корейский язык", q_stay: "Сколько месяцев вы живёте в Корее",
     q_topik: "Уровень TOPIK", q_other: "Другие иностранные языки, которые вы изучали, кроме корейского",
     mic_title: "Проверка микрофона",
     mic_instr: "Нажмите кнопку и в течение 3 секунд произнесите предложение выше. Затем прослушайте запись.",
@@ -705,7 +713,7 @@ const I18N = {
     chk_bt: "Bluetooth kulaklık ve hoparlörlerin bağlantısını kesin, telefonun kendi mikrofonunu kullanın.",
     chk_wifi: "Wi-Fi'ye bağlanın. Kayıtların gönderilmesi çok veri kullanır.",
     chk_dnd: "Aramalar ve bildirimler kaydı bölmesin diye Rahatsız Etmeyin modunu açın.",
-    chk_hold: "Telefonu masaya, bir kitaba veya bardağa yaslayarak dik koyun; ağzınızdan yaklaşık 15 cm uzakta olsun. Sonuna kadar aynı mesafeyi koruyun ve cümleyi okurken telefona dokunmayın. Mikrofonu kapatmayın.",
+    chk_hold: "Telefonu elinizde, ağzınızdan yaklaşık 10 cm uzakta tutun. Sonuna kadar aynı mesafeyi koruyun ve cümleyi okurken telefonu hareket ettirmeyin. Mikrofonu kapatmayın.",
     not_phone: "Bu deney akıllı telefon içindir. Lütfen bu sayfayı telefonunuzda açın.",
     warn_bt: "Bluetooth mikrofon kullanılıyor gibi görünüyor. Bağlantıyı kesip yeniden kaydedin.",
     warn_noise: "Arka planda çok gürültü var. Daha sessiz bir yere geçin veya vantilatörü, müziği ve televizyonu kapatın, sonra yeniden kaydedin.",
@@ -715,10 +723,11 @@ const I18N = {
     agree: "Yukarıdakileri okudum ve katılmayı kabul ediyorum.",
     bg_title: "Katılımcı bilgileri", q_l1: "Ana dil",
     q_name: "Ad soyad", q_contact: "İletişim (e-posta veya KakaoTalk kimliği)",
+    q_no: "Katılımcı numarası (araştırmacının verdiği numara)",
     q_contact_note: "Yalnızca bu çalışmayla ilgili olarak, örneğin bir kaydın yenilenmesi gerekirse, sizinle iletişim kurmak için kullanılır.",
     q_home: "Memleketiniz (ülke, bölge veya şehir)",
-    q_dialect: "Evde konuştuğunuz diller veya lehçeler",
-    q_age: "Yaş", q_gender: "Cinsiyet", q_study: "Korece öğrenme süresi (ay)", q_stay: "Kore'de yaşama süresi (ay)",
+    q_dialect: "Evde konuştuğunuz diller veya lehçeler (isteğe bağlı)",
+    q_birth: "Doğum yılı", q_gender: "Cinsiyet", q_study: "Korece öğrenme süresi (ay)", q_stay: "Kore'de yaşama süresi (ay)",
     q_topik: "TOPIK seviyesi", q_other: "Korece dışında öğrendiğiniz diğer yabancı diller",
     mic_title: "Mikrofon kontrolü",
     mic_instr: "Düğmeye basın ve yukarıdaki cümleyi 3 saniye içinde söyleyin. Sonra kaydı dinleyin.",
@@ -993,14 +1002,31 @@ function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) 
 function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; }
 
 // 참여 코드. 참여자가 직접 적지 않고 설문 응답으로 자동으로 만들어지며, 모든 파일 이름의 맨 앞에 붙습니다.
-//   형식: 언어 + L + TOPIK 급수 + 성별 + 나이 + "-" + 무작위 4자
-//   예) CL2F21-K7QF  (중국어 화자, TOPIK 2급, 여성, 21세)
-//   언어: 고른 화면 언어의 머리글자 (LANG_LETTER 표). '한국어만'을 고른 한국어 모어 화자 외의 참여자는 X
-//   TOPIK: L0(없음)~L6.  한국어 모어 화자는 언어와 급수 자리에 KN을 씀  예) KNM27-DC8W
+//   형식: L + 언어 + 나이 + 성별            예) LK20M  (한국어 화자, 20세, 남성)
+//   L은 언어(Language) 표시이고, 그 뒤 글자가 언어입니다 (LANG_LETTER 표):
+//     K 한국어 모어 화자, C 중국어, V 베트남어, E 영어, F 프랑스어, R 러시아어, T 터키어, X 그 밖('한국어만'을 고른 학습자)
 //   성별: F, M, X
-//   끝의 무작위 4자는 언어·급수·성별·나이가 같은 참여자끼리 코드가 겹쳐 파일이 섞이는 것을 막는 부분입니다.
-// 주소 끝에 ?pid=L01 처럼 붙여 보내면 자동 코드 대신 그 값을 씁니다.
+//   녹음 파일 이름은  참여코드_자극_회차.wav  입니다.   예) LK20M_ip_1.wav
+//
+//   참가자 번호: 연구자가 참여자에게 번호를 알려 주고, 참여자가 설문 화면의 '참가자 번호' 칸에 적습니다.
+//     번호가 있으면 코드는  L + 언어 + 번호 _ 나이 + 성별  이 됩니다.   예) LK01_20M  →  LK01_20M_ip_1.wav
+//     주소 끝에 ?no=01 을 붙여 보내면 그 번호가 칸에 미리 들어가고 참여자는 고칠 수 없습니다.
+//     (번호는 이 페이지가 스스로 매길 수 없습니다. 참여자마다 각자의 휴대전화에서 따로 실행되기 때문입니다.)
+//   REQUIRE_NO = true 이면 번호를 적어야 다음으로 넘어갑니다. false 이면 비워 둘 수 있고, 그때 코드는 LK20M 입니다.
+//   주의: 번호가 없으면 언어·나이·성별이 같은 참여자끼리 코드가 같아져(예: 둘 다 LK20M) 파일 이름이 완전히 겹칩니다.
+//   UNIQUE_SUFFIX = true 이면 번호가 없는 참여자의 코드 끝에 무작위 4자를 붙입니다.   예) LK20M_7QFD
+const REQUIRE_NO = true;
+// 나이는 참여자가 적지 않고, 고른 출생 연도에서 자동으로 계산합니다:  나이 = 참여한 해 − 태어난 해
+//   (생일을 묻지 않으므로 만 나이와 한 살 차이가 날 수 있습니다.)
+//   participant.csv에는 birth_year(출생 연도)와 age(계산한 나이)가 모두 들어가고, 참여 코드에는 나이가 들어갑니다.
+//   MIN_AGE: 참여할 수 있는 가장 어린 나이. 목록에는 이 나이가 되는 해까지만 나옵니다 (19 → 2026년에는 2007년생까지).
+//   OLDEST_BIRTH_YEAR: 목록에 나오는 가장 이른 출생 연도.
+const MIN_AGE = 19;
+const OLDEST_BIRTH_YEAR = 1960;
+const UNIQUE_SUFFIX = false;
+// 주소 끝에 ?pid=아무코드 를 붙이면 자동 코드 대신 그 값을 그대로 씁니다.
 const LANG_LETTER = { zh: "C", vi: "V", en: "E", fr: "F", ru: "R", tr: "T", ko: "X" };
+const URL_NO = (new URLSearchParams(location.search).get("no") || "").replace(/[^0-9]/g, "").slice(0, 4);
 function randCode() {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let r = "";
@@ -1010,8 +1036,10 @@ function randCode() {
 const URL_PID = (new URLSearchParams(location.search).get("pid") || "").replace(/[^A-Za-z0-9_-]/g, "");
 const RAND_CODE = randCode();
 function participantLabel(meta, native) {
-  const head = native ? "KN" : (LANG_LETTER[state.lang] || "X") + "L" + (meta.topik === "" ? "X" : meta.topik);
-  return `${head}${meta.gender || "X"}${String(meta.age).replace(/[^0-9]/g, "")}`;
+  const lang = "L" + (native ? "K" : (LANG_LETTER[state.lang] || "X"));
+  const who = String(meta.age).replace(/[^0-9]/g, "") + (meta.gender || "X");
+  if (meta.no) return `${lang}${meta.no}_${who}`;
+  return UNIQUE_SUFFIX ? `${lang}${who}_${RAND_CODE}` : `${lang}${who}`;
 }
 
 function isPhone() {
@@ -1196,11 +1224,20 @@ $("b-intro").onclick = () => {
 };
 
 /* ---------- 화면 2: 배경 설문 ---------- */
+function ageFromBirth(y) { return y ? String(new Date().getFullYear() - Number(y)) : ""; }
+(function () {
+  const sel = $("q-birth"), last = new Date().getFullYear() - MIN_AGE;
+  for (let y = last; y >= OLDEST_BIRTH_YEAR; y--) { const o = document.createElement("option"); o.value = String(y); o.textContent = String(y); sel.appendChild(o); }
+  sel.onchange = () => { $("age-out").textContent = sel.value ? "나이 (Age): " + ageFromBirth(sel.value) : ""; };
+})();
+if (URL_NO) { $("q-no").value = URL_NO.padStart(2, "0"); $("q-no").readOnly = true; }
 $("b-bg").onclick = async () => {
   let pid = URL_PID;   // 주소에 ?pid=가 있으면 그 값, 없으면 설문 확인 뒤 아래에서 자동으로 만듦
   const name = $("q-name").value.trim(), contact = $("q-contact").value.trim();
+  const noRaw = (URL_NO || $("q-no").value).replace(/[^0-9]/g, "").slice(0, 4);
+  const no = noRaw ? noRaw.padStart(2, "0") : "";
   const meta = {
-    pid, name, contact, l1: $("q-l1").value.trim(), home: $("q-home").value.trim(), dialect: $("q-dialect").value.trim(), age: $("q-age").value, gender: $("q-gender").value,
+    pid, no, name, contact, l1: $("q-l1").value.trim(), home: $("q-home").value.trim(), dialect: $("q-dialect").value.trim(), birth_year: $("q-birth").value, age: ageFromBirth($("q-birth").value), gender: $("q-gender").value,
     study_months: $("q-study").value, stay_months: $("q-stay").value,
     topik: $("q-topik").value, other_langs: $("q-other").value.trim(),
     ui_lang: state.lang, ua: navigator.userAgent, started: new Date().toISOString()
@@ -1209,12 +1246,12 @@ $("b-bg").onclick = async () => {
   const native = isNativeKo();   // 한국어 모어 화자에게는 학습자용 문항을 묻지 않음
   meta.native_ko = native ? 1 : 0;
   if (native) { meta.study_months = ""; meta.stay_months = ""; meta.topik = ""; }
-  if (!name || !contact || !meta.l1 || !meta.home || !meta.dialect || !meta.age || !meta.gender
+  if (!name || (REQUIRE_NO && !URL_PID && !no) || !contact || !meta.l1 || !meta.home || !meta.age || !meta.gender
       || (!native && (meta.study_months === "" || meta.stay_months === "" || meta.topik === ""))) {
     err.textContent = bi("fill_all"); err.style.display = "block"; return;
   }
   err.style.display = "none";
-  if (!pid) pid = participantLabel(meta, native) + "-" + RAND_CODE;   // 예: CL2F21-K7QF
+  if (!pid) pid = participantLabel(meta, native);   // 예: LK01_20M, 번호가 없으면 LK20M
   meta.pid = pid;
   state.pid = pid; state.meta = meta;
   ensureContext();
@@ -1388,7 +1425,17 @@ function runTrial() {
   state.interrupted = false;
   startRec();
   minTimer = setTimeout(() => { $("b-next").disabled = false; $("b-redo").disabled = state.redoCount >= MAX_REDO; }, MIN_REC_MS);
-  maxTimer = setTimeout(() => finishTrial(false, true), MAX_REC_MS);
+  maxTimer = setTimeout(onTimeout, MAX_REC_MS);
+}
+
+// 시간 초과: 참여자가 자리를 비운 것으로 보고, 녹음을 버린 뒤 멈춤 화면에서 기다림.
+// 다음 문장으로 넘어가지 않으므로 빈 녹음이 쌓이지 않음. trials.csv의 timeout 열에 1로 남음.
+function onTimeout() {
+  clearTimeout(minTimer); clearTimeout(maxTimer);
+  stopRec();
+  state.pausedThis = true; state.timedOutThis = true;
+  $("rest-text").textContent = "한동안 입력이 없어 녹음을 멈췄습니다. 준비가 되면 '계속'을 눌러 같은 문장부터 다시 시작하세요.";
+  show("s-rest");
 }
 
 function finishTrial(redo, timeout) {
@@ -1401,11 +1448,13 @@ function finishTrial(redo, timeout) {
   const trialNo = state.idx + 1;
   const tag = state.phase === "practice" ? "practice_" : "";
   const attempt = state.redoCount + 1;
+  // 파일 이름: 참여코드_자극_회차.wav (예: LK01_20M_ip_1.wav). 연습은 참여코드_practice_자극.wav.
+  // 몇 번째로 읽은 문장인지(순서)는 파일 이름에 넣지 않고 끝에 올리는 trials.csv에 기록함.
   // 재녹음을 누르면 지금까지의 녹음은 discarded로 저장되고, 최종 녹음만 기본 파일명을 가짐
-  const filename = `${state.pid}_${tag}${pad(trialNo)}_${s.id}${s.rep && REPEATS > 1 ? "_r" + s.rep : ""}${redo ? "_attempt" + attempt + "_discarded" : ""}.wav`;
+  const filename = `${state.pid}_${tag}${s.id}${state.phase === "practice" ? "" : "_" + (s.rep || 1)}${redo ? "_attempt" + attempt + "_discarded" : ""}.wav`;
   const rec = { blob, filename, meta: { pid: state.pid, phase: state.phase, trial: trialNo, id: s.id, cond: s.cond,
     target: s.target, sentence: sentenceOf(s), rep: s.rep || 0, block: s.block || 0,
-    pair: s.pair || "", place: s.place || "", coda: s.coda || "", attempt, discarded: redo ? 1 : 0, timeout: timeout ? 1 : 0, dur_ms: dur,
+    pair: s.pair || "", place: s.place || "", coda: s.coda || "", attempt, discarded: redo ? 1 : 0, timeout: (timeout || state.timedOutThis) ? 1 : 0, dur_ms: dur,
     wav_ms: wavMs, interrupted: state.interrupted ? 1 : 0, part: state.resumes + 1, paused: state.pausedThis ? 1 : 0,
     time: new Date().toISOString() } };
   state.blobs.push(rec);
@@ -1413,7 +1462,7 @@ function finishTrial(redo, timeout) {
 
   if (redo) { state.redoCount++; runTrial(); return; }   // 같은 자극으로 다시
   state.redoCount = 0;
-  state.pausedThis = false;
+  state.pausedThis = false; state.timedOutThis = false;
   state.idx++;
   saveProgress();
   if (state.idx < state.order.length) {
@@ -1496,6 +1545,15 @@ async function finishAll() {
   $("done-pid").textContent = state.pid;
   cancelAnimationFrame(audio.raf);
   if (audio.stream) audio.stream.getTracks().forEach(t => t.stop());
+  // 문장별 기록(읽은 순서, 블록, 단어, 걸린 시간, 중단·쉬기 표시, 파일 이름)을 한 파일로 올림
+  if (state.blobs.length) {
+    const cols = ["filename", ...Object.keys(state.blobs[0].meta)];
+    const lines = state.blobs.map(b => cols.map(c => csvCell(c === "filename" ? b.filename : b.meta[c])).join(","));
+    const trec = { blob: new Blob(["﻿" + cols.join(",") + "\n" + lines.join("\n")], { type: "text/csv" }),
+      filename: `${state.pid}_trials${partTag()}.csv`, meta: { pid: state.pid, trial: 0, id: "trials", cond: "trials", sentence: "" } };
+    state.extras.push(trec);
+    queueUpload(trec);
+  }
   await sendAll();
   post({ type: "done", pid: state.pid, n: state.blobs.length, failed: state.failed.map(f => f.filename),
     errors: [...new Set(state.failed.map(r => r.error).filter(Boolean))].join(" | "), familiarity: JSON.stringify(state.fam) }).catch(() => {});
