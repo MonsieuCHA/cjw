@@ -280,6 +280,10 @@
   <div id="done-sending">
     <h2>파일을 보내는 중입니다. 이 화면을 닫지 마세요.</h2>
     <p class="en" data-i18n="sending_title"></p>
+    <!-- 전송 진행: 막대, 남은 파일 수, 완료 비율, 남은 시간(추정) -->
+    <progress id="send-bar" max="100" value="0" style="width:100%;height:18px;margin-top:10px"></progress>
+    <p id="send-progress" style="margin-top:6px;font-weight:500"></p>
+    <p id="send-progress-tr" class="en"></p>
   </div>
   <div id="done-finished" style="display:none">
     <h2>모두 끝났습니다. 참여해 주셔서 감사합니다.</h2>
@@ -353,18 +357,23 @@ const STIMULI = [
   { id: "pakk", target: "밖", pair: "pak", place: "velar",    coda: "tense",     cond: "velar_tense",
     gloss: "안이 아닌 쪽" },
   // 채움 자극 (pair 없음)
-  { id: "f01", target: "곰", cond: "filler" },
-  { id: "f02", target: "공", cond: "filler" },
-  { id: "f03", target: "골", cond: "filler" },
+  { id: "f01", target: "사람", cond: "filler" },
+  { id: "f02", target: "노래", cond: "filler" },
+  { id: "f03", target: "바다", cond: "filler" },
+  { id: "f04", target: "우유", cond: "filler" },
+  { id: "f05", target: "머리", cond: "filler" },
+  { id: "f06", target: "구름", cond: "filler" },
 ];
 
-const REPEATS = 10;          // 각 자극 반복 횟수
+// 시험용: 주소 끝에 ?short=1 을 붙이면 반복을 1회(18문장)로 줄여 끝까지 빨리 가 볼 수 있습니다. 참여자에게는 이 주소를 주지 마세요.
+const SHORT_TEST = new URLSearchParams(location.search).get("short") === "1";
+const REPEATS = SHORT_TEST ? 1 : 10;          // 각 자극 반복 횟수
 const RANDOMIZE = true;     // 참가자별 무작위 순서
 const MIN_REC_MS = 1000;    // 이 시간 전에는 '다음' 비활성
 const MAX_REC_MS = 30000;   // 상한. 넘으면 그 녹음은 버리고 멈춤 화면으로 감 (다음 문장으로 넘어가지 않음). '계속'을 누르면 같은 문장부터 다시 녹음
 // 본 시행은 REPEATS개의 블록으로 진행됩니다. 한 블록에 모든 자극이 한 번씩 나오고,
 // RANDOMIZE가 true이면 블록 안에서 순서를 섞되 같은 쌍의 두 단어는 연달아 나오지 않습니다.
-const BREAK_EVERY_BLOCKS = 2;     // 이 블록 수마다 휴식 화면. 0이면 휴식 없음
+const BREAK_EVERY_BLOCKS = 5;     // 이 블록 수마다 휴식 화면. 0이면 휴식 없음
 const FAMILIARITY_CHECK = true;   // 단어 확인(친숙도 조사) 화면 사용 여부. 본 녹음이 모두 끝난 뒤에 나옵니다.
 const PRETRAINING = false;        // 단어 익히기(뜻 설명) 화면 사용 여부. 켜면 연습 전에 나오며, 친숙도 조사 결과에 영향을 줍니다.
 const MAX_REDO = 1;         // 시행당 재녹음 허용 횟수
@@ -406,7 +415,7 @@ const LANGS = [
 const KO = {
   next: "다음", start: "시작", cont: "계속", rec3: "녹음 시작 (3초)", mic_ok: "네, 잘 들립니다", redo: "다시 녹음",
   select: "선택", female: "여성", male: "남성", other_gender: "기타·응답 안 함", none: "없음",
-  mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", reg_fail: "참가자 번호를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.", recording: "녹음 중",
+  mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", reg_fail: "참가자 번호를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.", send_left: "남은 파일", send_time: "남은 시간 약", recording: "녹음 중",
   sending: "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요.", sent: "전송이 완료되었습니다. 창을 닫아도 됩니다.",
   fam_all: "모든 단어에 답해 주세요.", practice: "연습",
   fam_know: "뜻을 알고 있었다", fam_never: "뜻을 몰랐다",
@@ -461,7 +470,7 @@ const I18N = {
     done_title: "All done. Thank you for taking part.",
     done_code: "This is your participation code. If you have any problem, tell the researcher this code.",
     fail_instr: "Some files could not be sent. Check your Wi-Fi connection and press “다시 보내기”. If they still cannot be sent, download the files below and send them to the researcher.",
-    sending_title: "Sending your files. Please do not close this page.", retry_send: "Send again",
+    sending_title: "Sending your files. Please do not close this page.", send_left: "Files left", send_time: "Time left (approx.)", retry_send: "Send again",
     next: "Next", start: "Start", cont: "Continue", rec3: "Start recording (3 s)", mic_ok: "Yes, it is clear", redo: "Record again",
     select: "Select", female: "Female", male: "Male", other_gender: "Other / prefer not to say", none: "None",
     mic_preparing: "Preparing the microphone…", fill_all: "Please fill in every field.", reg_fail: "Could not get a participant number. Please check your internet connection and tap again.",
@@ -517,7 +526,7 @@ const I18N = {
     done_title: "全部结束。感谢您的参加。",
     done_code: "这是您的参加代码。如有问题，请把此代码告诉研究者。",
     fail_instr: "部分文件未能发送。请检查 Wi-Fi 连接，然后按“다시 보내기”。如果仍然无法发送，请下载下面的文件并发给研究者。",
-    sending_title: "正在发送文件，请不要关闭此页面。", retry_send: "重新发送",
+    sending_title: "正在发送文件，请不要关闭此页面。", send_left: "剩余文件", send_time: "大约剩余时间", retry_send: "重新发送",
     next: "下一步", start: "开始", cont: "继续", rec3: "开始录音（3秒）", mic_ok: "是的，听得清楚", redo: "重新录音",
     select: "请选择", female: "女", male: "男", other_gender: "其他／不愿回答", none: "无",
     mic_preparing: "正在准备麦克风…", fill_all: "请填写所有项目。", reg_fail: "未能获取参与者编号。请检查网络连接后再点一次。",
@@ -573,7 +582,7 @@ const I18N = {
     done_title: "Đã hoàn thành. Cảm ơn bạn đã tham gia.",
     done_code: "Đây là mã tham gia của bạn. Nếu có vấn đề, hãy báo mã này cho nghiên cứu viên.",
     fail_instr: "Một số tệp chưa gửi được. Hãy kiểm tra kết nối Wi-Fi rồi bấm “다시 보내기”. Nếu vẫn không gửi được, hãy tải các tệp bên dưới và gửi cho nghiên cứu viên.",
-    sending_title: "Đang gửi tệp. Xin đừng đóng trang này.", retry_send: "Gửi lại",
+    sending_title: "Đang gửi tệp. Xin đừng đóng trang này.", send_left: "Số tệp còn lại", send_time: "Thời gian còn lại (ước tính)", retry_send: "Gửi lại",
     next: "Tiếp", start: "Bắt đầu", cont: "Tiếp tục", rec3: "Bắt đầu ghi âm (3 giây)", mic_ok: "Có, nghe rõ", redo: "Ghi âm lại",
     select: "Chọn", female: "Nữ", male: "Nam", other_gender: "Khác / không muốn trả lời", none: "Không có",
     mic_preparing: "Đang chuẩn bị micro…", fill_all: "Hãy điền tất cả các mục.", reg_fail: "Không lấy được số người tham gia. Hãy kiểm tra kết nối Internet rồi bấm lại.",
@@ -629,7 +638,7 @@ const I18N = {
     done_title: "C’est terminé. Merci de votre participation.",
     done_code: "Voici votre code de participation. En cas de problème, communiquez ce code au chercheur.",
     fail_instr: "Certains fichiers n’ont pas pu être envoyés. Vérifiez votre connexion Wi-Fi et appuyez sur « 다시 보내기 ». S’ils ne partent toujours pas, téléchargez les fichiers ci-dessous et envoyez-les au chercheur.",
-    sending_title: "Envoi des fichiers en cours. Ne fermez pas cette page.", retry_send: "Renvoyer",
+    sending_title: "Envoi des fichiers en cours. Ne fermez pas cette page.", send_left: "Fichiers restants", send_time: "Temps restant (environ)", retry_send: "Renvoyer",
     next: "Suivant", start: "Commencer", cont: "Continuer", rec3: "Enregistrer (3 s)", mic_ok: "Oui, c’est clair", redo: "Réenregistrer",
     select: "Choisir", female: "Femme", male: "Homme", other_gender: "Autre / ne souhaite pas répondre", none: "Aucun",
     mic_preparing: "Préparation du microphone…", fill_all: "Veuillez remplir tous les champs.", reg_fail: "Impossible d’obtenir un numéro de participant. Vérifiez votre connexion Internet, puis appuyez de nouveau.",
@@ -685,7 +694,7 @@ const I18N = {
     done_title: "Всё готово. Спасибо за участие.",
     done_code: "Это ваш код участника. Если возникнут проблемы, сообщите этот код исследователю.",
     fail_instr: "Некоторые файлы не удалось отправить. Проверьте подключение к Wi-Fi и нажмите «다시 보내기». Если отправить всё равно не получается, скачайте файлы ниже и отправьте их исследователю.",
-    sending_title: "Файлы отправляются. Пожалуйста, не закрывайте эту страницу.", retry_send: "Отправить ещё раз",
+    sending_title: "Файлы отправляются. Пожалуйста, не закрывайте эту страницу.", send_left: "Осталось файлов", send_time: "Осталось времени (примерно)", retry_send: "Отправить ещё раз",
     next: "Далее", start: "Начать", cont: "Продолжить", rec3: "Начать запись (3 с)", mic_ok: "Да, слышно хорошо", redo: "Записать заново",
     select: "Выберите", female: "Женский", male: "Мужской", other_gender: "Другое / не хочу отвечать", none: "Нет",
     mic_preparing: "Подготовка микрофона…", fill_all: "Пожалуйста, заполните все поля.", reg_fail: "Не удалось получить номер участника. Проверьте подключение к интернету и нажмите ещё раз.",
@@ -741,7 +750,7 @@ const I18N = {
     done_title: "Hepsi bitti. Katıldığınız için teşekkür ederiz.",
     done_code: "Bu sizin katılım kodunuz. Bir sorun olursa bu kodu araştırmacıya bildirin.",
     fail_instr: "Bazı dosyalar gönderilemedi. Wi-Fi bağlantınızı kontrol edip “다시 보내기” düğmesine basın. Yine gönderilemezse aşağıdaki dosyaları indirip araştırmacıya gönderin.",
-    sending_title: "Dosyalar gönderiliyor. Lütfen bu sayfayı kapatmayın.", retry_send: "Yeniden gönder",
+    sending_title: "Dosyalar gönderiliyor. Lütfen bu sayfayı kapatmayın.", send_left: "Kalan dosya", send_time: "Kalan süre (yaklaşık)", retry_send: "Yeniden gönder",
     next: "İleri", start: "Başla", cont: "Devam", rec3: "Kaydı başlat (3 sn)", mic_ok: "Evet, net duyuluyor", redo: "Yeniden kaydet",
     select: "Seçiniz", female: "Kadın", male: "Erkek", other_gender: "Diğer / belirtmek istemiyorum", none: "Yok",
     mic_preparing: "Mikrofon hazırlanıyor…", fill_all: "Lütfen tüm alanları doldurun.", reg_fail: "Katılımcı numarası alınamadı. İnternet bağlantınızı kontrol edip tekrar dokunun.",
@@ -970,7 +979,7 @@ function analyzeLevels(pcm, sr) {
 
 // 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
 // 페이지 판 번호. 화면 맨 아래에 작게 보입니다 (휴대전화가 최신 페이지를 열었는지 확인하는 용도).
-const PAGE_VERSION = "2026-12-08-d";
+const PAGE_VERSION = "2026-12-09-b";
 // 저장 이름에 판을 넣어, 이전 판으로 하다 만 기록(이전 형식의 참여 코드 포함)은 이어서 하지 않도록 함.
 const SAVE_KEY = "kr_rec_session_v2";
 try { localStorage.removeItem("kr_rec_session_v1"); } catch (e) {}
@@ -1130,15 +1139,33 @@ function pumpUploads() {
   while (upActive < UPLOAD_PARALLEL && upQueue.length) {
     const job = upQueue.shift();
     upActive++;
-    sendRec(job.rec, job.quick).then(() => { upActive--; job.resolve(); updateSendStatus(); pumpUploads(); });
+    sendRec(job.rec, job.quick).then(() => { upActive--; upDone++; job.resolve(); updateSendStatus(); pumpUploads(); });
   }
 }
+let upTotal = 0, upDone = 0;          // 지금까지 대기열에 넣은 파일 수, 전송을 마친(성공·실패 모두) 파일 수
+let sendStart = 0, sendStartDone = 0; // 끝 화면에서 전송을 기다리기 시작한 시각과 그때까지 마친 수 (남은 시간 추정용)
 function queueUpload(rec, quick) {
+  upTotal++;
   uploads.push(new Promise(resolve => { upQueue.push({ rec, quick: quick === true, resolve }); }));
   pumpUploads();
 }
+// 끝 화면의 전송 진행 표시: 남은 파일 수, 완료 비율, 남은 시간.
+// 남은 시간은 끝 화면에 들어온 뒤의 전송 속도로 추정한 값이라, 처음 몇 개가 끝나기 전에는 '계산 중'으로 나옴.
 function updateSendStatus() {
-  if (state.sending) $("done-status").textContent = `${bi("sending")} (${uploadsLeft()})`;
+  if (!state.sending) return;
+  const left = uploadsLeft();
+  const pct = upTotal ? Math.floor(upDone / upTotal * 100) : 100;
+  const doneHere = upDone - sendStartDone, el = (performance.now() - sendStart) / 1000;
+  let time = "…";
+  if (left === 0) time = "0:00";
+  else if (doneHere >= 2 && el > 0) {
+    const sec = Math.ceil(left / (doneHere / el));
+    time = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  $("send-bar").value = pct;
+  $("send-progress").textContent = `${KO.send_left} ${left}개 · ${pct}% · ${KO.send_time} ${time === "…" ? "계산 중" : time}`;
+  $("send-progress-tr").textContent = t("send_left") ? `${t("send_left")}: ${left} · ${pct}% · ${t("send_time")}: ${time}` : "";
+  $("done-status").textContent = "";
 }
 
 /* ---------- 화면 0: 언어 선택 ---------- */
@@ -1533,13 +1560,16 @@ async function sendAll() {
   keepAwake();                       // 전송이 끝날 때까지 화면이 꺼지지 않게 함
   setDoneView(true);
   $("done-fail").style.display = "none";
+  sendStart = performance.now(); sendStartDone = upDone;
   updateSendStatus();
+  const tick = setInterval(updateSendStatus, 1000);
   await Promise.all(uploads);
   if (state.failed.length && UPLOAD_URL) {
     state.failed.slice().forEach(rec => queueUpload(rec, true));
     updateSendStatus();
     await Promise.all(uploads);
   }
+  clearInterval(tick);
   showSendResult();
 }
 
