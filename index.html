@@ -132,7 +132,7 @@
       <li>브라우저가 마이크 사용을 물어보면 <strong>허용</strong>을 눌러 주세요. <span class="en" data-i18n="chk_allow"></span></li>
     </ul>
   </div>
-  <p id="consent-text">녹음 파일은 이름이 아닌 참여 코드로 저장되며 연구 목적으로만 사용됩니다. 이름과 연락처는 이 연구와 관련해 연락할 때에만 사용하며, 연구가 끝나면 삭제합니다. 참여는 자발적이며 언제든지 중단할 수 있고, 참여 여부는 성적과 관계가 없습니다.</p>
+  <p id="consent-text">녹음 파일은 이름이 아닌 참여 코드로 저장되며 연구 목적으로만 사용됩니다. 녹음의 일부는 이름 등 개인 정보 없이, 이후 연구에서 다른 참여자에게 들려주는 자료로 쓰일 수 있습니다. 이름과 연락처는 이 연구와 관련해 연락할 때에만 사용하며, 연구가 끝나면 삭제합니다. 참여는 자발적이며 언제든지 중단할 수 있고, 참여 여부는 성적과 관계가 없습니다.</p>
   <p class="en" data-i18n="consent"></p>
   <div class="check">
     <input type="checkbox" id="consent">
@@ -444,7 +444,7 @@ const I18N = {
     warn_noise: "There is a lot of background noise. Move to a quieter place or turn off fans, music and TV, then record again.",
     warn_quiet: "Your voice is too quiet. Bring the phone a little closer and speak at your normal volume, then record again.",
     warn_loud: "The sound is too loud and distorted. Hold the phone a little farther away, then record again.",
-    consent: "Recordings are stored under a participation code, not your name, and are used only for research. Your name and contact details are used only to contact you about this study and are deleted when the study ends. Participation is voluntary, you may stop at any time, and it has no effect on your grades.",
+    consent: "Recordings are stored under a participation code, not your name, and are used only for research. Some recordings may be played to other participants in later studies, without your name or any other personal information. Your name and contact details are used only to contact you about this study and are deleted when the study ends. Participation is voluntary, you may stop at any time, and it has no effect on your grades.",
     agree: "I have read the above and agree to take part.",
     bg_title: "About you", q_l1: "Native language",
     q_name: "Name", q_contact: "Contact (e-mail or KakaoTalk ID)",
@@ -500,7 +500,7 @@ const I18N = {
     warn_noise: "周围噪音较大。请换到更安静的地方，或关掉风扇、音乐和电视后重新录音。",
     warn_quiet: "声音太小。请把手机拿近一点，用平时的音量说话，然后重新录音。",
     warn_loud: "声音太大，出现失真。请把手机拿远一点，然后重新录音。",
-    consent: "录音文件以参加代码而不是姓名保存，仅用于研究。姓名和联系方式仅用于与本研究有关的联系，并在研究结束后删除。参加完全出于自愿，您可以随时退出，是否参加与成绩无关。",
+    consent: "录音文件以参加代码而不是姓名保存，仅用于研究。部分录音可能会在以后的研究中播放给其他参与者听，但不会附带姓名等个人信息。姓名和联系方式仅用于与本研究有关的联系，并在研究结束后删除。参加完全出于自愿，您可以随时退出，是否参加与成绩无关。",
     agree: "我已阅读以上内容，并同意参加。",
     bg_title: "参加者信息", q_l1: "母语",
     q_name: "姓名", q_contact: "联系方式（电子邮箱或 KakaoTalk ID）",
@@ -556,7 +556,7 @@ const I18N = {
     warn_noise: "Xung quanh khá ồn. Hãy chuyển sang nơi yên tĩnh hơn hoặc tắt quạt, nhạc và tivi rồi ghi âm lại.",
     warn_quiet: "Giọng của bạn quá nhỏ. Hãy để điện thoại gần hơn một chút và nói với âm lượng bình thường, rồi ghi âm lại.",
     warn_loud: "Âm thanh quá to và bị méo. Hãy để điện thoại xa hơn một chút rồi ghi âm lại.",
-    consent: "Bản ghi âm được lưu bằng mã tham gia, không phải tên của bạn, và chỉ được dùng cho mục đích nghiên cứu. Họ tên và thông tin liên hệ chỉ được dùng để liên hệ với bạn về nghiên cứu này và sẽ bị xóa khi nghiên cứu kết thúc. Việc tham gia là tự nguyện, bạn có thể dừng bất cứ lúc nào, và việc tham gia hay không không ảnh hưởng đến điểm số.",
+    consent: "Bản ghi âm được lưu bằng mã tham gia, không phải tên của bạn, và chỉ được dùng cho mục đích nghiên cứu. Một số bản ghi âm có thể được phát cho những người tham gia khác nghe trong các nghiên cứu sau này, không kèm theo tên hay thông tin cá nhân nào của bạn. Họ tên và thông tin liên hệ chỉ được dùng để liên hệ với bạn về nghiên cứu này và sẽ bị xóa khi nghiên cứu kết thúc. Việc tham gia là tự nguyện, bạn có thể dừng bất cứ lúc nào, và việc tham gia hay không không ảnh hưởng đến điểm số.",
     agree: "Tôi đã đọc nội dung trên và đồng ý tham gia.",
     bg_title: "Thông tin người tham gia", q_l1: "Tiếng mẹ đẻ",
     q_name: "Họ và tên", q_contact: "Liên hệ (e-mail hoặc ID KakaoTalk)",
@@ -612,7 +612,7 @@ const I18N = {
     warn_noise: "Il y a beaucoup de bruit de fond. Installez-vous dans un endroit plus calme ou éteignez ventilateur, musique et télévision, puis enregistrez de nouveau.",
     warn_quiet: "Votre voix est trop faible. Rapprochez un peu le téléphone et parlez à votre volume habituel, puis enregistrez de nouveau.",
     warn_loud: "Le son est trop fort et déformé. Éloignez un peu le téléphone, puis enregistrez de nouveau.",
-    consent: "Les enregistrements sont conservés sous un code de participation, et non sous votre nom, et servent uniquement à la recherche. Votre nom et vos coordonnées servent uniquement à vous contacter au sujet de cette étude et sont supprimés à la fin de l’étude. La participation est volontaire, vous pouvez arrêter à tout moment, et elle n’a aucun effet sur vos notes.",
+    consent: "Les enregistrements sont conservés sous un code de participation, et non sous votre nom, et servent uniquement à la recherche. Certains enregistrements pourront être diffusés à d’autres participants lors d’études ultérieures, sans votre nom ni aucune autre information personnelle. Votre nom et vos coordonnées servent uniquement à vous contacter au sujet de cette étude et sont supprimés à la fin de l’étude. La participation est volontaire, vous pouvez arrêter à tout moment, et elle n’a aucun effet sur vos notes.",
     agree: "J’ai lu ce qui précède et j’accepte de participer.",
     bg_title: "Informations sur le participant", q_l1: "Langue maternelle",
     q_name: "Nom et prénom", q_contact: "Contact (e-mail ou identifiant KakaoTalk)",
@@ -668,7 +668,7 @@ const I18N = {
     warn_noise: "Вокруг слишком шумно. Перейдите в более тихое место или выключите вентилятор, музыку и телевизор, затем запишите ещё раз.",
     warn_quiet: "Голос слишком тихий. Поднесите телефон немного ближе и говорите с обычной громкостью, затем запишите ещё раз.",
     warn_loud: "Звук слишком громкий и искажается. Отодвиньте телефон немного дальше и запишите ещё раз.",
-    consent: "Записи хранятся под кодом участника, а не под вашим именем, и используются только в исследовательских целях. Имя и контактные данные нужны только для связи с вами по поводу этого исследования и удаляются после его завершения. Участие добровольное, вы можете остановиться в любой момент, и оно никак не влияет на ваши оценки.",
+    consent: "Записи хранятся под кодом участника, а не под вашим именем, и используются только в исследовательских целях. Некоторые записи могут быть даны для прослушивания другим участникам в последующих исследованиях без указания вашего имени и других личных данных. Имя и контактные данные нужны только для связи с вами по поводу этого исследования и удаляются после его завершения. Участие добровольное, вы можете остановиться в любой момент, и оно никак не влияет на ваши оценки.",
     agree: "Я прочитал(а) текст выше и согласен (согласна) участвовать.",
     bg_title: "Сведения об участнике", q_l1: "Родной язык",
     q_name: "Имя и фамилия", q_contact: "Контакт (e-mail или ID в KakaoTalk)",
@@ -724,7 +724,7 @@ const I18N = {
     warn_noise: "Arka planda çok gürültü var. Daha sessiz bir yere geçin veya vantilatörü, müziği ve televizyonu kapatın, sonra yeniden kaydedin.",
     warn_quiet: "Sesiniz çok kısık. Telefonu biraz yaklaştırın ve normal ses düzeyinizde konuşun, sonra yeniden kaydedin.",
     warn_loud: "Ses çok yüksek ve bozuk. Telefonu biraz uzaklaştırın, sonra yeniden kaydedin.",
-    consent: "Kayıtlar adınızla değil, bir katılım koduyla saklanır ve yalnızca araştırma amacıyla kullanılır. Adınız ve iletişim bilgileriniz yalnızca bu çalışmayla ilgili olarak sizinle iletişim kurmak için kullanılır ve çalışma bitince silinir. Katılım gönüllüdür, istediğiniz zaman bırakabilirsiniz ve katılmanız ya da katılmamanız notlarınızı etkilemez.",
+    consent: "Kayıtlar adınızla değil, bir katılım koduyla saklanır ve yalnızca araştırma amacıyla kullanılır. Kayıtların bir kısmı, adınız veya başka kişisel bilgileriniz olmadan, sonraki çalışmalarda diğer katılımcılara dinletilebilir. Adınız ve iletişim bilgileriniz yalnızca bu çalışmayla ilgili olarak sizinle iletişim kurmak için kullanılır ve çalışma bitince silinir. Katılım gönüllüdür, istediğiniz zaman bırakabilirsiniz ve katılmanız ya da katılmamanız notlarınızı etkilemez.",
     agree: "Yukarıdakileri okudum ve katılmayı kabul ediyorum.",
     bg_title: "Katılımcı bilgileri", q_l1: "Ana dil",
     q_name: "Ad soyad", q_contact: "İletişim (e-posta veya KakaoTalk kimliği)",
@@ -985,7 +985,7 @@ function analyzeLevels(pcm, sr) {
 
 // 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
 // 페이지 판 번호. 화면 맨 아래에 작게 보입니다 (휴대전화가 최신 페이지를 열었는지 확인하는 용도).
-const PAGE_VERSION = "2026-12-09-d";
+const PAGE_VERSION = "2026-12-09-e";
 // 저장 이름에 판을 넣어, 이전 판으로 하다 만 기록(이전 형식의 참여 코드 포함)은 이어서 하지 않도록 함.
 const SAVE_KEY = "kr_rec_session_v3";
 try { localStorage.removeItem("kr_rec_session_v1"); localStorage.removeItem("kr_rec_session_v2"); } catch (e) {}
