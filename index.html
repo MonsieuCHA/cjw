@@ -194,7 +194,7 @@
   <h2>마이크 확인 <span class="en" data-i18n="mic_title"></span></h2>
   <p>버튼을 누르고 3초 동안 <strong>"안녕하세요, 저는 학생입니다"</strong>라고 말해 주세요. 그 다음 녹음을 들어 보세요.</p>
   <p class="en" data-i18n="mic_instr"></p>
-  <p>휴대전화를 손에 들거나 책상에 세워 입에서 30cm쯤 떨어뜨리고, 끝날 때까지 같은 거리를 유지해 주세요. 마이크를 손으로 가리지 마세요.</p>
+  <p>휴대전화를 책이나 컵에 기대어 책상에 세워 두고, 입에서 15cm쯤 떨어뜨려 주세요. 끝날 때까지 같은 거리를 유지하고, 문장을 읽는 동안에는 휴대전화를 만지지 마세요. 마이크를 가리지 마세요.</p>
   <p class="en" data-i18n="chk_hold"></p>
   <!-- 마이크 목록: 기기가 기본으로 잡은 마이크를 자동으로 쓰므로 평소에는 숨김. 소리가 전혀 들어오지 않을 때만 나타남 -->
   <div id="mic-picker" style="display:none">
@@ -411,7 +411,7 @@ const KO = {
   mic_preparing: "마이크 준비 중…", fill_all: "모든 항목을 채워 주세요.", recording: "녹음 중",
   sending: "녹음 파일을 전송하고 있습니다. 창을 닫지 마세요.", sent: "전송이 완료되었습니다. 창을 닫아도 됩니다.",
   fam_all: "모든 단어에 답해 주세요.", practice: "연습",
-  fam_know: "뜻을 알고 있었다", fam_seen: "본 적은 있었지만 뜻은 몰랐다", fam_never: "이 실험에서 처음 봤다",
+  fam_know: "뜻을 알고 있었다", fam_never: "뜻을 몰랐다",
   pause: "잠시 쉬기", resume_yes: "이어서 하기", resume_no: "처음부터 다시", retry_send: "다시 보내기",
 };
 
@@ -425,7 +425,7 @@ const I18N = {
     chk_bt: "Disconnect Bluetooth earphones and speakers and use the phone's own microphone.",
     chk_wifi: "Connect to Wi-Fi. Sending the recordings uses a lot of data.",
     chk_dnd: "Turn on Do Not Disturb so that calls and notifications do not interrupt the recording.",
-    chk_hold: "Hold the phone, or stand it on a desk, about 30 cm from your mouth and keep the same distance until the end. Do not cover the microphone with your hand.",
+    chk_hold: "Stand the phone on a desk, leaning against a book or a cup, about 15 cm from your mouth. Keep the same distance until the end, and do not touch the phone while you are reading a sentence. Do not cover the microphone.",
     not_phone: "This experiment is meant for smartphones. Please open this page on your phone.",
     warn_bt: "A Bluetooth microphone seems to be in use. Disconnect it, then record again.",
     warn_noise: "There is a lot of background noise. Move to a quieter place or turn off fans, music and TV, then record again.",
@@ -470,7 +470,7 @@ const I18N = {
     mic_unavail: "Microphone unavailable. Allow the microphone for this browser in your phone's settings, then reload the page.",
     recording: "Recording", sending: "Sending files, please keep this window open.", sent: "All files sent. You may close this window.",
     fam_all: "Please answer for every word.", practice: "Practice",
-    fam_know: "I knew the meaning", fam_seen: "I had seen it but did not know the meaning", fam_never: "I saw it for the first time in this experiment",
+    fam_know: "I knew the meaning", fam_never: "I did not know the meaning",
   },
   zh: {
     title_sub: "韩语发音录音实验",
@@ -481,7 +481,7 @@ const I18N = {
     chk_bt: "请断开蓝牙耳机和蓝牙音箱，使用手机自带的麦克风。",
     chk_wifi: "请连接 Wi-Fi。发送录音文件会使用较多流量。",
     chk_dnd: "请打开勿扰模式，以免来电和通知打断录音。",
-    chk_hold: "请把手机拿在手里或立在桌上，离嘴约30厘米，并一直保持相同的距离。请不要用手挡住麦克风。",
+    chk_hold: "请把手机靠在书或杯子上立在桌上，离嘴约15厘米。请一直保持相同的距离，朗读句子时不要触碰手机，也不要挡住麦克风。",
     not_phone: "本实验需要用智能手机参加。请用手机打开此页面。",
     warn_bt: "似乎正在使用蓝牙麦克风。请断开蓝牙后重新录音。",
     warn_noise: "周围噪音较大。请换到更安静的地方，或关掉风扇、音乐和电视后重新录音。",
@@ -526,7 +526,7 @@ const I18N = {
     mic_unavail: "无法使用麦克风。请在手机设置中允许此浏览器使用麦克风，然后刷新页面。",
     recording: "正在录音", sending: "正在发送录音文件，请不要关闭窗口。", sent: "发送完成，可以关闭窗口了。",
     fam_all: "请回答所有词语。", practice: "练习",
-    fam_know: "之前就知道意思", fam_seen: "之前见过，但不知道意思", fam_never: "在本实验中第一次见到",
+    fam_know: "之前就知道意思", fam_never: "之前不知道意思",
   },
   vi: {
     title_sub: "Thí nghiệm ghi âm phát âm tiếng Hàn",
@@ -537,7 +537,7 @@ const I18N = {
     chk_bt: "Hãy ngắt kết nối tai nghe và loa Bluetooth, dùng micro của chính điện thoại.",
     chk_wifi: "Hãy kết nối Wi-Fi. Việc gửi bản ghi âm dùng khá nhiều dữ liệu.",
     chk_dnd: "Hãy bật chế độ Không làm phiền để cuộc gọi và thông báo không làm gián đoạn việc ghi âm.",
-    chk_hold: "Hãy cầm điện thoại hoặc dựng trên bàn, cách miệng khoảng 30 cm và giữ nguyên khoảng cách đó đến khi kết thúc. Đừng lấy tay che micro.",
+    chk_hold: "Hãy dựng điện thoại trên bàn, tựa vào quyển sách hoặc cái cốc, cách miệng khoảng 15 cm. Hãy giữ nguyên khoảng cách đó đến khi kết thúc và đừng chạm vào điện thoại trong lúc đọc câu. Đừng che micro.",
     not_phone: "Thí nghiệm này dành cho điện thoại thông minh. Hãy mở trang này trên điện thoại của bạn.",
     warn_bt: "Có vẻ bạn đang dùng micro Bluetooth. Hãy ngắt kết nối rồi ghi âm lại.",
     warn_noise: "Xung quanh khá ồn. Hãy chuyển sang nơi yên tĩnh hơn hoặc tắt quạt, nhạc và tivi rồi ghi âm lại.",
@@ -582,7 +582,7 @@ const I18N = {
     mic_unavail: "Không dùng được micro. Hãy cho phép trình duyệt này dùng micro trong phần cài đặt của điện thoại, rồi tải lại trang.",
     recording: "Đang ghi âm", sending: "Đang gửi tệp ghi âm, xin đừng đóng cửa sổ.", sent: "Đã gửi xong. Bạn có thể đóng cửa sổ.",
     fam_all: "Hãy trả lời cho tất cả các từ.", practice: "Luyện tập",
-    fam_know: "Đã biết nghĩa", fam_seen: "Đã từng thấy nhưng không biết nghĩa", fam_never: "Lần đầu thấy trong thí nghiệm này",
+    fam_know: "Đã biết nghĩa", fam_never: "Chưa biết nghĩa",
   },
   fr: {
     title_sub: "Expérience d’enregistrement de la prononciation du coréen",
@@ -593,7 +593,7 @@ const I18N = {
     chk_bt: "Déconnectez les écouteurs et enceintes Bluetooth et utilisez le micro du téléphone.",
     chk_wifi: "Connectez-vous au Wi-Fi. L’envoi des enregistrements consomme beaucoup de données.",
     chk_dnd: "Activez le mode Ne pas déranger pour que les appels et les notifications n’interrompent pas l’enregistrement.",
-    chk_hold: "Tenez le téléphone, ou posez-le debout sur un bureau, à environ 30 cm de votre bouche et gardez la même distance jusqu’à la fin. Ne couvrez pas le micro avec la main.",
+    chk_hold: "Posez le téléphone debout sur un bureau, appuyé contre un livre ou une tasse, à environ 15 cm de votre bouche. Gardez la même distance jusqu’à la fin et ne touchez pas le téléphone pendant que vous lisez une phrase. Ne couvrez pas le micro.",
     not_phone: "Cette expérience est prévue pour smartphone. Veuillez ouvrir cette page sur votre téléphone.",
     warn_bt: "Un micro Bluetooth semble être utilisé. Déconnectez-le, puis enregistrez de nouveau.",
     warn_noise: "Il y a beaucoup de bruit de fond. Installez-vous dans un endroit plus calme ou éteignez ventilateur, musique et télévision, puis enregistrez de nouveau.",
@@ -638,7 +638,7 @@ const I18N = {
     mic_unavail: "Microphone indisponible. Autorisez le microphone pour ce navigateur dans les réglages du téléphone, puis rechargez la page.",
     recording: "Enregistrement en cours", sending: "Envoi des fichiers en cours, ne fermez pas cette fenêtre.", sent: "Tous les fichiers ont été envoyés. Vous pouvez fermer cette fenêtre.",
     fam_all: "Veuillez répondre pour chaque mot.", practice: "Entraînement",
-    fam_know: "Je connaissais le sens", fam_seen: "Déjà vu, mais je ne connaissais pas le sens", fam_never: "Vu pour la première fois dans cette expérience",
+    fam_know: "Je connaissais le sens", fam_never: "Je ne connaissais pas le sens",
   },
   ru: {
     title_sub: "Эксперимент по записи корейского произношения",
@@ -649,7 +649,7 @@ const I18N = {
     chk_bt: "Отключите Bluetooth-наушники и колонки и используйте встроенный микрофон телефона.",
     chk_wifi: "Подключитесь к Wi-Fi. Отправка записей расходует много трафика.",
     chk_dnd: "Включите режим «Не беспокоить», чтобы звонки и уведомления не прерывали запись.",
-    chk_hold: "Держите телефон в руке или поставьте его на стол примерно в 30 см ото рта и сохраняйте это расстояние до конца. Не закрывайте микрофон рукой.",
+    chk_hold: "Поставьте телефон на стол, прислонив к книге или чашке, примерно в 15 см ото рта. Сохраняйте это расстояние до конца и не трогайте телефон, пока читаете предложение. Не закрывайте микрофон.",
     not_phone: "Этот эксперимент рассчитан на смартфон. Пожалуйста, откройте эту страницу на телефоне.",
     warn_bt: "Похоже, используется Bluetooth-микрофон. Отключите его и запишите ещё раз.",
     warn_noise: "Вокруг слишком шумно. Перейдите в более тихое место или выключите вентилятор, музыку и телевизор, затем запишите ещё раз.",
@@ -694,7 +694,7 @@ const I18N = {
     mic_unavail: "Микрофон недоступен. Разрешите этому браузеру доступ к микрофону в настройках телефона, затем обновите страницу.",
     recording: "Идёт запись", sending: "Файлы отправляются, не закрывайте окно.", sent: "Все файлы отправлены. Окно можно закрыть.",
     fam_all: "Пожалуйста, ответьте по каждому слову.", practice: "Тренировка",
-    fam_know: "Знал(а) значение", fam_seen: "Видел(а) раньше, но значения не знал(а)", fam_never: "Впервые увидел(а) в этом эксперименте",
+    fam_know: "Знал(а) значение", fam_never: "Не знал(а) значения",
   },
   tr: {
     title_sub: "Korece telaffuz kayıt deneyi",
@@ -705,7 +705,7 @@ const I18N = {
     chk_bt: "Bluetooth kulaklık ve hoparlörlerin bağlantısını kesin, telefonun kendi mikrofonunu kullanın.",
     chk_wifi: "Wi-Fi'ye bağlanın. Kayıtların gönderilmesi çok veri kullanır.",
     chk_dnd: "Aramalar ve bildirimler kaydı bölmesin diye Rahatsız Etmeyin modunu açın.",
-    chk_hold: "Telefonu elinizde tutun veya masaya dik koyun; ağzınızdan yaklaşık 30 cm uzakta olsun ve sonuna kadar aynı mesafeyi koruyun. Mikrofonu elinizle kapatmayın.",
+    chk_hold: "Telefonu masaya, bir kitaba veya bardağa yaslayarak dik koyun; ağzınızdan yaklaşık 15 cm uzakta olsun. Sonuna kadar aynı mesafeyi koruyun ve cümleyi okurken telefona dokunmayın. Mikrofonu kapatmayın.",
     not_phone: "Bu deney akıllı telefon içindir. Lütfen bu sayfayı telefonunuzda açın.",
     warn_bt: "Bluetooth mikrofon kullanılıyor gibi görünüyor. Bağlantıyı kesip yeniden kaydedin.",
     warn_noise: "Arka planda çok gürültü var. Daha sessiz bir yere geçin veya vantilatörü, müziği ve televizyonu kapatın, sonra yeniden kaydedin.",
@@ -750,7 +750,7 @@ const I18N = {
     mic_unavail: "Mikrofon kullanılamıyor. Telefon ayarlarından bu tarayıcıya mikrofon izni verin, sonra sayfayı yenileyin.",
     recording: "Kaydediliyor", sending: "Dosyalar gönderiliyor, lütfen pencereyi kapatmayın.", sent: "Tüm dosyalar gönderildi. Pencereyi kapatabilirsiniz.",
     fam_all: "Lütfen her kelime için yanıt verin.", practice: "Alıştırma",
-    fam_know: "Anlamını biliyordum", fam_seen: "Görmüştüm ama anlamını bilmiyordum", fam_never: "İlk kez bu deneyde gördüm",
+    fam_know: "Anlamını biliyordum", fam_never: "Anlamını bilmiyordum",
   },
 };
 
@@ -993,23 +993,25 @@ function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) 
 function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; }
 
 // 참여 코드. 참여자가 직접 적지 않고 설문 응답으로 자동으로 만들어지며, 모든 파일 이름의 맨 앞에 붙습니다.
-//   형식: 언어-성별나이-TOPIK-무작위5자   예) ZH-F23-T4-K7QFM  (중국어 화면, 여성 23세, TOPIK 4급)
-//   언어: 고른 화면 언어(ZH, VI, EN, FR, RU, TR). 한국어 모어 화자는 KOR, '한국어만'을 고른 그 밖의 참여자는 ETC
-//   성별: F, M, X    TOPIK: T0(없음)~T6, 한국어 모어 화자는 TN
-//   끝의 무작위 5자는 조건이 같은 참여자끼리 코드가 겹치지 않게 하는 부분입니다.
+//   형식: 언어 + L + TOPIK 급수 + 성별 + 나이 + "-" + 무작위 4자
+//   예) CL2F21-K7QF  (중국어 화자, TOPIK 2급, 여성, 21세)
+//   언어: 고른 화면 언어의 머리글자 (LANG_LETTER 표). '한국어만'을 고른 한국어 모어 화자 외의 참여자는 X
+//   TOPIK: L0(없음)~L6.  한국어 모어 화자는 언어와 급수 자리에 KN을 씀  예) KNM27-DC8W
+//   성별: F, M, X
+//   끝의 무작위 4자는 언어·급수·성별·나이가 같은 참여자끼리 코드가 겹쳐 파일이 섞이는 것을 막는 부분입니다.
 // 주소 끝에 ?pid=L01 처럼 붙여 보내면 자동 코드 대신 그 값을 씁니다.
+const LANG_LETTER = { zh: "C", vi: "V", en: "E", fr: "F", ru: "R", tr: "T", ko: "X" };
 function randCode() {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let r = "";
-  for (let i = 0; i < 5; i++) r += abc[Math.floor(Math.random() * abc.length)];
+  for (let i = 0; i < 4; i++) r += abc[Math.floor(Math.random() * abc.length)];
   return r;
 }
 const URL_PID = (new URLSearchParams(location.search).get("pid") || "").replace(/[^A-Za-z0-9_-]/g, "");
 const RAND_CODE = randCode();
 function participantLabel(meta, native) {
-  const lang = native ? "KOR" : state.lang === "ko" ? "ETC" : state.lang.toUpperCase();
-  const topik = native ? "TN" : "T" + (meta.topik === "" ? "X" : meta.topik);
-  return `${lang}-${meta.gender || "X"}${String(meta.age).replace(/[^0-9]/g, "")}-${topik}`;
+  const head = native ? "KN" : (LANG_LETTER[state.lang] || "X") + "L" + (meta.topik === "" ? "X" : meta.topik);
+  return `${head}${meta.gender || "X"}${String(meta.age).replace(/[^0-9]/g, "")}`;
 }
 
 function isPhone() {
@@ -1212,7 +1214,7 @@ $("b-bg").onclick = async () => {
     err.textContent = bi("fill_all"); err.style.display = "block"; return;
   }
   err.style.display = "none";
-  if (!pid) pid = participantLabel(meta, native) + "-" + RAND_CODE;   // 예: ZH-F23-T4-K7QFM
+  if (!pid) pid = participantLabel(meta, native) + "-" + RAND_CODE;   // 예: CL2F21-K7QF
   meta.pid = pid;
   state.pid = pid; state.meta = meta;
   ensureContext();
@@ -1285,8 +1287,9 @@ $("b-mic-ok").onclick = () => {
   else afterMic();
 };
 
-/* ---------- 화면 3-1·3-2: 사전 어휘 확인, 단어 익히기 ---------- */
-const FAM_OPTS = [ { v: 2, key: "fam_know" }, { v: 1, key: "fam_seen" }, { v: 0, key: "fam_never" } ];
+/* ---------- 단어 확인(친숙도 조사), 단어 익히기 ---------- */
+// 친숙도는 '안다 / 모른다' 두 가지로 받음 (known: 1 = 뜻을 알고 있었다, 0 = 뜻을 몰랐다)
+const FAM_OPTS = [ { v: 1, key: "fam_know" }, { v: 0, key: "fam_never" } ];
 
 // 마이크 점검 뒤: (설정에 따라 단어 익히기) → 연습
 function afterMic() {
@@ -1329,7 +1332,7 @@ $("b-fam").onclick = () => {
   }
   $("fam-err").style.display = "none";
   state.fam = fam;
-  // 응답을 참여자별 CSV 파일로 올림 (known: 2 = 뜻을 알고 있었다, 1 = 본 적은 있었다, 0 = 이 실험에서 처음 봤다).
+  // 응답을 참여자별 CSV 파일로 올림 (known: 1 = 뜻을 알고 있었다, 0 = 뜻을 몰랐다).
   // 녹음이 끝난 뒤에 받는 응답이므로 녹음별 메타 정보에는 들어가지 않습니다.
   // 분석할 때 참여 코드(pid)와 단어 id로 이 파일과 녹음 자료를 합치세요.
   const rows = ["pid,id,target,pair,place,coda,known"].concat(
