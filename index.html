@@ -118,7 +118,7 @@
   <button class="secondary langback" data-langback>← 언어 선택 (Language)</button>
   <h1>한국어 발음 녹음 실험</h1>
   <p class="en" data-i18n="title_sub"></p>
-  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 30분입니다.</p>
+  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 15~20분입니다.</p>
   <p class="en" data-i18n="intro_1"></p>
   <p class="notice err" id="not-phone" style="display:none">이 실험은 스마트폰으로 참여해야 합니다. 휴대전화에서 이 페이지를 열어 주세요. <span class="en" data-i18n="not_phone"></span></p>
   <div class="notice">
@@ -373,7 +373,7 @@ const STIMULI = [
 // 시험용: 주소 끝에 ?short=1 을 붙이면 반복을 2회(42문장)로 줄이고 1블록(21문장) 뒤에 휴식이 나오게 하여,
 // 휴식 화면과 끝 화면까지 빨리 가 볼 수 있습니다. 참여자에게는 이 주소를 주지 마세요.
 const SHORT_TEST = new URLSearchParams(location.search).get("short") === "1";
-const REPEATS = SHORT_TEST ? 2 : 10;          // 각 자극 반복 횟수
+const REPEATS = SHORT_TEST ? 2 : 6;          // 각 자극 반복 횟수
 const RANDOMIZE = true;     // 참가자별 무작위 순서
 const MIN_REC_MS = 1000;    // 이 시간 전에는 '다음' 비활성
 const MAX_REC_MS = 30000;   // 상한. 넘으면 그 녹음은 버리고 멈춤 화면으로 감 (다음 문장으로 넘어가지 않음). '계속'을 누르면 같은 문장부터 다시 녹음
@@ -431,7 +431,7 @@ const KO = {
 const I18N = {
   en: {
     title_sub: "Korean pronunciation recording experiment",
-    intro_1: "You will read aloud Korean sentences shown on the screen. The whole session takes about 30 minutes.",
+    intro_1: "You will read aloud Korean sentences shown on the screen. The whole session takes about 15~20 minutes.",
     chk_quiet: "Take part alone in a quiet room.",
     chk_allow: "Click Allow when the browser asks for the microphone.",
     chk_phone: "Use your own smartphone, not a computer or tablet.",
@@ -487,7 +487,7 @@ const I18N = {
   },
   zh: {
     title_sub: "韩语发音录音实验",
-    intro_1: "您将朗读屏幕上出现的韩语句子。整个过程大约需要30分钟。",
+    intro_1: "您将朗读屏幕上出现的韩语句子。整个过程大约需要15~20分钟。",
     chk_quiet: "请在安静的房间里独自参加。",
     chk_allow: "浏览器询问是否允许使用麦克风时，请点击“允许”。",
     chk_phone: "请使用自己的智能手机，不要使用电脑或平板电脑。",
@@ -543,7 +543,7 @@ const I18N = {
   },
   vi: {
     title_sub: "Thí nghiệm ghi âm phát âm tiếng Hàn",
-    intro_1: "Bạn sẽ đọc to các câu tiếng Hàn hiện trên màn hình. Toàn bộ thí nghiệm mất khoảng 30 phút.",
+    intro_1: "Bạn sẽ đọc to các câu tiếng Hàn hiện trên màn hình. Toàn bộ thí nghiệm mất khoảng 15~20 phút.",
     chk_quiet: "Hãy tham gia một mình trong phòng yên tĩnh.",
     chk_allow: "Khi trình duyệt hỏi quyền dùng micro, hãy bấm Cho phép.",
     chk_phone: "Hãy dùng điện thoại thông minh của bạn, không dùng máy tính hay máy tính bảng.",
@@ -599,7 +599,7 @@ const I18N = {
   },
   fr: {
     title_sub: "Expérience d’enregistrement de la prononciation du coréen",
-    intro_1: "Vous allez lire à voix haute des phrases en coréen affichées à l’écran. La séance dure environ 30 minutes.",
+    intro_1: "Vous allez lire à voix haute des phrases en coréen affichées à l’écran. La séance dure environ 15~20 minutes.",
     chk_quiet: "Participez seul(e), dans une pièce calme.",
     chk_allow: "Quand le navigateur demande l’accès au microphone, cliquez sur Autoriser.",
     chk_phone: "Utilisez votre propre smartphone, pas un ordinateur ni une tablette.",
@@ -655,7 +655,7 @@ const I18N = {
   },
   ru: {
     title_sub: "Эксперимент по записи корейского произношения",
-    intro_1: "Вы будете читать вслух корейские предложения, которые появляются на экране. Весь эксперимент занимает около 30 минут.",
+    intro_1: "Вы будете читать вслух корейские предложения, которые появляются на экране. Весь эксперимент занимает около 15~20 минут.",
     chk_quiet: "Участвуйте в одиночку, в тихой комнате.",
     chk_allow: "Когда браузер спросит о доступе к микрофону, нажмите «Разрешить».",
     chk_phone: "Используйте свой смартфон, а не компьютер или планшет.",
@@ -711,7 +711,7 @@ const I18N = {
   },
   tr: {
     title_sub: "Korece telaffuz kayıt deneyi",
-    intro_1: "Ekranda çıkan Korece cümleleri sesli okuyacaksınız. Deneyin tamamı yaklaşık 30 dakika sürer.",
+    intro_1: "Ekranda çıkan Korece cümleleri sesli okuyacaksınız. Deneyin tamamı yaklaşık 15~20 dakika sürer.",
     chk_quiet: "Sessiz bir odada tek başınıza katılın.",
     chk_allow: "Tarayıcı mikrofon izni istediğinde İzin ver'e tıklayın.",
     chk_phone: "Bilgisayar veya tablet değil, kendi akıllı telefonunuzu kullanın.",
@@ -985,9 +985,9 @@ function analyzeLevels(pcm, sr) {
 
 // 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
 // 페이지 판 번호. 화면 맨 아래에 작게 보입니다 (휴대전화가 최신 페이지를 열었는지 확인하는 용도).
-const PAGE_VERSION = "2026-12-09-h";
+const PAGE_VERSION = "2026-12-11";
 // 저장 이름에 판을 넣어, 이전 판으로 하다 만 기록(이전 형식의 참여 코드 포함)은 이어서 하지 않도록 함.
-const SAVE_KEY = "kr_rec_session_v3";
+const SAVE_KEY = "kr_rec_session_v4";
 try { localStorage.removeItem("kr_rec_session_v1"); localStorage.removeItem("kr_rec_session_v2"); } catch (e) {}
 function saveProgress() {
   if (!ALLOW_RESUME || state.phase !== "main") return;
