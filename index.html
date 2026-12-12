@@ -1066,7 +1066,7 @@ function analyzeLevels(pcm, sr) {
 
 // 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
 // 페이지 판 번호. 화면 맨 아래에 작게 보입니다 (휴대전화가 최신 페이지를 열었는지 확인하는 용도).
-const PAGE_VERSION = "2026-12-12-j";
+const PAGE_VERSION = "2026-12-12-k";
 // 저장 이름에 판을 넣어, 이전 판으로 하다 만 기록(이전 형식의 참여 코드 포함)은 이어서 하지 않도록 함.
 const SAVE_KEY = "kr_rec_session_v3";
 try { localStorage.removeItem("kr_rec_session_v1"); localStorage.removeItem("kr_rec_session_v2"); } catch (e) {}
@@ -1650,7 +1650,7 @@ async function sendAll(showResult = true) {
   if (showResult) showSendResult();
 }
 
-// 끝났다는 신호를 보내고 확정 코드를 받음. 받는 쪽이 번호를 매기고 파일 이름을 바꾸는 동안(길면 1~2분) 기다림.
+// 끝났다는 신호를 보내고 확정 코드를 받음 (몇 초). 폴더와 파일 이름 바꾸기는 그 뒤에 받는 쪽이 따로 하므로 기다리지 않음.
 function donePayload() {
   return { type: "done", pid: state.pid, n: state.phase === "main" && state.order.length ? state.order.length : state.blobs.length,   // n: 마친 본 문장 수 (이어서 한 경우에도 전체 수)
     failed: state.failed.map(f => f.filename),
@@ -1665,8 +1665,12 @@ async function finalize() {
   $("send-progress").textContent = KO.reg_wait; $("send-progress-tr").textContent = t("reg_wait") || "";
   for (let k = 0; k < 2 && !state.finalPid; k++) {
     try {
-      const r = await post(donePayload(), true, 240000);
+      const r = await post(donePayload(), true, 45000);
       state.finalPid = (r && r.pid) || state.pid;
+      // 이름 바꾸기 요청: 답을 기다리지 않고 보냄. 참여자가 바로 창을 닫아도 요청은 전달됨 (keepalive)
+      if (state.finalPid !== state.pid) {
+        try { fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify({ type: "rename", pid: state.pid }), keepalive: true }).catch(() => {}); } catch (e) {}
+      }
     } catch (e) { state.doneError = String(e && e.message || e); }
   }
   $("done-pid").textContent = state.finalPid || state.pid;
