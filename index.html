@@ -118,7 +118,7 @@
   <button class="secondary langback" data-langback>← 언어 선택 (Language)</button>
   <h1>한국어 발음 녹음 실험</h1>
   <p class="en" data-i18n="title_sub"></p>
-  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 15~20분입니다.</p>
+  <p>이 실험에서는 화면에 나오는 한국어 문장을 소리 내어 읽습니다. 전체 소요 시간은 약 30분입니다.</p>
   <p class="en" data-i18n="intro_1"></p>
   <p class="notice err" id="not-phone" style="display:none">이 실험은 스마트폰으로 참여해야 합니다. 휴대전화에서 이 페이지를 열어 주세요. <span class="en" data-i18n="not_phone"></span></p>
   <div class="notice">
@@ -271,6 +271,7 @@
 <section class="screen" id="s-rest">
   <h2>잠시 쉬세요 <span class="en" data-i18n="rest_title"></span></h2>
   <p id="rest-text"></p>
+  <p class="en" id="rest-text-tr"></p>
   <p class="en" data-i18n="rest_instr"></p>
   <div class="row"><button id="b-rest" data-bi="cont">계속</button></div>
 </section>
@@ -310,7 +311,7 @@
    ===================================================================== */
 
 // Apps Script 웹 앱 배포 URL (README 참고). 비워 두면 업로드를 건너뛰고 파일을 내려받게 합니다.
-const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbxzkZvPraXG9zaf1_5oKmbUiQi42lFm5xxlrkS4aT6potWezaU4WhI6MwWQcQqzyb5j/exec";
+const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbz3jQo9EegZORH2-NrMAlPvYZvylgjHDAtPsSag4ES0Ugx1s7WhdV38E1_mZM1n27Kk/exec";
 
 // 틀 문장. {단어} 자리에 목표 단어가 들어갑니다.
 // 박사 연구와 같은 틀 문장입니다. 목표 단어 바로 뒤에 자음으로 시작하는 '다고'가 오므로
@@ -365,9 +366,9 @@ const STIMULI = [
   { id: "ak",   target: "악", pair: "ak",  place: "velar",    coda: "plain",     cond: "velar_plain",        set: "vc", gloss: "" },
   { id: "akk",  target: "앆", pair: "ak",  place: "velar",    coda: "tense",     cond: "velar_tense",        set: "vc", gloss: "" },
   // 채움 자극 (pair 없음)
-  { id: "f01", target: "곰", cond: "filler" },
+  { id: "f01", target: "공", cond: "filler" },
   { id: "f02", target: "난", cond: "filler" },
-  { id: "f03", target: "공", cond: "filler" },
+  { id: "f03", target: "골", cond: "filler" },
 ];
 
 // 시험용: 주소 끝에 ?short=1 을 붙이면 반복을 2회(42문장)로 줄이고 1블록(21문장) 뒤에 휴식이 나오게 하여,
@@ -409,6 +410,7 @@ const UPLOAD_PARALLEL = 2;                     // 동시에 보내는 파일 수
 // 언어를 추가하려면 LANGS, I18N, GLOSS 세 곳에 같은 코드를 넣으세요.
 const LANGS = [
   { code: "zh", name: "中文", attr: "zh-Hans" },
+  { code: "ja", name: "日本語", attr: "ja" },
   { code: "vi", name: "Tiếng Việt", attr: "vi" },
   { code: "en", name: "English", attr: "en" },
   { code: "fr", name: "Français", attr: "fr" },
@@ -431,7 +433,7 @@ const KO = {
 const I18N = {
   en: {
     title_sub: "Korean pronunciation recording experiment",
-    intro_1: "You will read aloud Korean sentences shown on the screen. The whole session takes about 15~20 minutes.",
+    intro_1: "You will read aloud Korean sentences shown on the screen. The whole session takes about 30 minutes.",
     chk_quiet: "Take part alone in a quiet room.",
     chk_allow: "Click Allow when the browser asks for the microphone.",
     chk_phone: "Use your own smartphone, not a computer or tablet.",
@@ -467,6 +469,9 @@ const I18N = {
     break_instr: "The main session starts now. Read the sentences the same way, at your normal speed, as you usually talk. There will be short breaks.",
     rest_title: "Take a short break",
     rest_instr: "Rest for a moment and press the button when you are ready. Nothing is recorded during the break.",
+    rest_timeout: "Recording stopped because nothing was pressed for a while. When you are ready, press “계속” to start again from the same sentence.",
+    rest_pause: "You are taking a break. Recording is paused. When you are ready, press “계속” to start again from the same sentence.",
+    rest_block: "You have finished {a} of {b} blocks.",
     resume_title: "Continue your session",
     resume_instr: "A session you started earlier is saved on this phone. You can continue from where you stopped. The microphone will be checked again first.",
     resume_note: "If the page closes, open the same link again on this phone and you can continue from where you stopped.",
@@ -487,7 +492,7 @@ const I18N = {
   },
   zh: {
     title_sub: "韩语发音录音实验",
-    intro_1: "您将朗读屏幕上出现的韩语句子。整个过程大约需要15~20分钟。",
+    intro_1: "您将朗读屏幕上出现的韩语句子。整个过程大约需要30分钟。",
     chk_quiet: "请在安静的房间里独自参加。",
     chk_allow: "浏览器询问是否允许使用麦克风时，请点击“允许”。",
     chk_phone: "请使用自己的智能手机，不要使用电脑或平板电脑。",
@@ -523,6 +528,9 @@ const I18N = {
     break_instr: "现在开始正式实验。请用同样的方式朗读句子，像平时说话一样用自然的语速。中间有短暂的休息。",
     rest_title: "请休息一下",
     rest_instr: "请稍作休息，准备好后按下按钮。休息时不录音。",
+    rest_timeout: "由于一段时间没有操作，录音已停止。准备好后请按“계속”，从同一个句子重新开始。",
+    rest_pause: "正在休息，录音已暂停。准备好后请按“계속”，从同一个句子重新开始。",
+    rest_block: "您已完成 {b} 组中的 {a} 组。",
     resume_title: "继续上次的实验",
     resume_instr: "这部手机上保存着您之前未完成的实验。您可以从上次停下的地方继续。继续之前会先重新测试麦克风。",
     resume_note: "如果页面被关闭，请用这部手机重新打开同一个链接，就可以从停下的地方继续。",
@@ -541,9 +549,68 @@ const I18N = {
     fam_all: "请回答所有词语。", practice: "练习",
     fam_know: "之前就知道意思", fam_never: "之前不知道意思",
   },
+  ja: {
+    title_sub: "韓国語の発音録音実験",
+    intro_1: "画面に表示される韓国語の文を声に出して読んでいただきます。全体で約30分かかります。",
+    chk_quiet: "静かな部屋で、一人で参加してください。",
+    chk_allow: "ブラウザがマイクの使用を求めたら「許可」を押してください。",
+    chk_phone: "パソコンやタブレットではなく、ご自身のスマートフォンを使ってください。",
+    chk_bt: "Bluetoothのイヤホンやスピーカーの接続を切り、スマートフォン本体のマイクを使ってください。",
+    chk_wifi: "Wi-Fiに接続してください。録音の送信には多くのデータ通信量が必要です。",
+    chk_dnd: "電話や通知で録音が中断されないように、おやすみモード（通知オフ）にしてください。",
+    chk_hold: "スマートフォンを手に持ち、口から10cmほど離してください。最後まで同じ距離を保ち、文を読んでいる間はスマートフォンを動かさないでください。マイクをふさがないでください。",
+    not_phone: "この実験はスマートフォン用です。スマートフォンでこのページを開いてください。",
+    warn_bt: "Bluetoothのマイクが使われているようです。接続を切ってから、もう一度録音してください。",
+    warn_noise: "周りの音が大きいです。もっと静かな場所に移るか、扇風機・音楽・テレビを消してから、もう一度録音してください。",
+    warn_quiet: "声が小さすぎます。スマートフォンを少し近づけ、普段の大きさの声で、もう一度録音してください。",
+    warn_loud: "音が大きすぎて割れています。スマートフォンを少し離してから、もう一度録音してください。",
+    consent: "録音は名前ではなく参加コードで保存され、研究目的にのみ使用されます。録音の一部は、名前などの個人情報を付けずに、今後の研究でほかの参加者に聞かせる資料として使われることがあります。名前と連絡先はこの研究に関する連絡にのみ使用し、研究が終わったら削除します。参加は自由で、いつでもやめることができ、成績には一切関係ありません。",
+    agree: "上の内容を読み、参加に同意します。",
+    bg_title: "あなたについて", q_l1: "母語",
+    q_name: "名前", q_contact: "連絡先（メールアドレスまたはカカオトークID）",
+    q_contact_note: "録音のやり直しが必要な場合など、この研究に関する連絡にのみ使用します。",
+    q_home: "出身地（国、地域・都市）",
+    q_dialect: "家で使う言語・方言（任意）",
+    q_birth: "生まれた年", q_gender: "性別", q_study: "韓国語の学習期間（月数）", q_stay: "韓国での滞在期間（月数）",
+    q_topik: "TOPIKの級", q_other: "ほかに学んだことのある外国語",
+    mic_title: "マイクの確認",
+    mic_instr: "ボタンを押して、上の文を3秒間読んでください。そのあと、録音を聞いてください。",
+    mic_select: "使用するマイク",
+    mic_nosignal: "話しても緑のバーが動かない場合は、上のリストから別のマイクを選んでください。",
+    mic_clear: "自分の声がはっきり聞こえますか。",
+    fam_title: "単語の確認",
+    fam_instr: "録音は終わりました。最後に、この実験の前にそれぞれの単語をどのくらい知っていたかを選んでください。これはテストではありません。調べずに答えてください。",
+    learn_title: "単語を覚える",
+    learn_instr: "実験に出てくる単語です。意味を読んでください。声に出して読む必要はありません。",
+    trial_hint: "まず心の中で文を読み、それから声に出して読んでください。読み終わったら「다음」を押してください。",
+    break_title: "練習が終わりました",
+    break_instr: "これから本番です。同じように、普段話すときの速さで文を読んでください。途中で短い休憩があります。",
+    rest_title: "少し休憩してください",
+    rest_instr: "少し休んで、準備ができたらボタンを押してください。休憩中は録音されません。",
+    rest_timeout: "しばらく操作がなかったため、録音を止めました。準備ができたら「계속」を押して、同じ文からもう一度始めてください。",
+    rest_pause: "休憩中です。録音は止まっています。準備ができたら「계속」を押して、同じ文からもう一度始めてください。",
+    rest_block: "全{b}ブロックのうち{a}ブロックが終わりました。",
+    resume_title: "続きから再開",
+    resume_instr: "前に始めた実験の記録がこのスマートフォンに保存されています。止めたところから続けることができます。最初にマイクをもう一度確認します。",
+    resume_note: "ページが閉じてしまった場合は、このスマートフォンで同じリンクをもう一度開くと、止めたところから続けられます。",
+    pause: "少し休む",
+    resume_yes: "続ける",
+    resume_no: "最初からやり直す",
+    done_title: "すべて終わりました。ご参加ありがとうございました。",
+    done_code: "これがあなたの参加コードです。問題があった場合は、このコードを研究者に伝えてください。",
+    fail_instr: "送信できなかったファイルがあります。Wi-Fiの接続を確認して「다시 보내기」を押してください。それでも送信できない場合は、下のファイルをダウンロードして研究者に送ってください。",
+    sending_title: "ファイルを送信しています。このページを閉じないでください。", send_left: "残りのファイル", reg_wait: "参加者番号を取得しています…", send_time: "残り時間（目安）", retry_send: "もう一度送信",
+    next: "次へ", start: "開始", cont: "続ける", rec3: "録音開始（3秒）", mic_ok: "はい、よく聞こえます", redo: "もう一度録音",
+    select: "選択", female: "女性", male: "男性", other_gender: "その他・回答しない", none: "なし",
+    mic_preparing: "マイクを準備しています…", fill_all: "すべての項目を入力してください。", reg_fail: "参加者番号を取得できませんでした。インターネットの接続を確認して、もう一度押してください。",
+    mic_unavail: "マイクが使えません。スマートフォンの設定でこのブラウザにマイクの使用を許可してから、ページを再読み込みしてください。",
+    recording: "録音中", sending: "ファイルを送信しています。この画面を閉じないでください。", sent: "送信が完了しました。画面を閉じてもかまいません。",
+    fam_all: "すべての単語に答えてください。", practice: "練習",
+    fam_know: "意味を知っていた", fam_never: "意味を知らなかった",
+  },
   vi: {
     title_sub: "Thí nghiệm ghi âm phát âm tiếng Hàn",
-    intro_1: "Bạn sẽ đọc to các câu tiếng Hàn hiện trên màn hình. Toàn bộ thí nghiệm mất khoảng 15~20 phút.",
+    intro_1: "Bạn sẽ đọc to các câu tiếng Hàn hiện trên màn hình. Toàn bộ thí nghiệm mất khoảng 30 phút.",
     chk_quiet: "Hãy tham gia một mình trong phòng yên tĩnh.",
     chk_allow: "Khi trình duyệt hỏi quyền dùng micro, hãy bấm Cho phép.",
     chk_phone: "Hãy dùng điện thoại thông minh của bạn, không dùng máy tính hay máy tính bảng.",
@@ -579,6 +646,9 @@ const I18N = {
     break_instr: "Bây giờ bắt đầu phần chính. Hãy đọc các câu theo cách tương tự, với tốc độ tự nhiên như khi bạn nói bình thường. Sẽ có những lúc nghỉ ngắn.",
     rest_title: "Hãy nghỉ một chút",
     rest_instr: "Hãy nghỉ một lát rồi bấm nút khi bạn đã sẵn sàng. Trong lúc nghỉ không ghi âm.",
+    rest_timeout: "Việc ghi âm đã dừng vì một lúc lâu không có thao tác nào. Khi sẵn sàng, hãy bấm “계속” để bắt đầu lại từ chính câu đó.",
+    rest_pause: "Bạn đang nghỉ. Việc ghi âm đang tạm dừng. Khi sẵn sàng, hãy bấm “계속” để bắt đầu lại từ chính câu đó.",
+    rest_block: "Bạn đã hoàn thành {a} trong {b} phần.",
     resume_title: "Tiếp tục phần đang làm dở",
     resume_instr: "Phần thí nghiệm bạn làm dở trước đó đã được lưu trên điện thoại này. Bạn có thể tiếp tục từ chỗ đã dừng. Trước khi tiếp tục, micro sẽ được kiểm tra lại.",
     resume_note: "Nếu trang bị đóng, hãy mở lại cùng đường liên kết trên điện thoại này để tiếp tục từ chỗ đã dừng.",
@@ -599,7 +669,7 @@ const I18N = {
   },
   fr: {
     title_sub: "Expérience d’enregistrement de la prononciation du coréen",
-    intro_1: "Vous allez lire à voix haute des phrases en coréen affichées à l’écran. La séance dure environ 15~20 minutes.",
+    intro_1: "Vous allez lire à voix haute des phrases en coréen affichées à l’écran. La séance dure environ 30 minutes.",
     chk_quiet: "Participez seul(e), dans une pièce calme.",
     chk_allow: "Quand le navigateur demande l’accès au microphone, cliquez sur Autoriser.",
     chk_phone: "Utilisez votre propre smartphone, pas un ordinateur ni une tablette.",
@@ -635,6 +705,9 @@ const I18N = {
     break_instr: "La séance principale commence maintenant. Lisez les phrases de la même façon, à votre vitesse normale, comme vous parlez d’habitude. Il y aura de courtes pauses.",
     rest_title: "Faites une courte pause",
     rest_instr: "Reposez-vous un instant, puis appuyez sur le bouton quand vous êtes prêt(e). Rien n’est enregistré pendant la pause.",
+    rest_timeout: "L’enregistrement s’est arrêté parce qu’aucune touche n’a été pressée pendant un moment. Quand vous êtes prêt(e), appuyez sur « 계속 » pour reprendre à la même phrase.",
+    rest_pause: "Vous faites une pause. L’enregistrement est suspendu. Quand vous êtes prêt(e), appuyez sur « 계속 » pour reprendre à la même phrase.",
+    rest_block: "Vous avez terminé {a} blocs sur {b}.",
     resume_title: "Reprendre la séance",
     resume_instr: "Une séance commencée plus tôt est enregistrée sur ce téléphone. Vous pouvez reprendre là où vous vous êtes arrêté(e). Le microphone sera d’abord vérifié de nouveau.",
     resume_note: "Si la page se ferme, rouvrez le même lien sur ce téléphone pour reprendre là où vous vous êtes arrêté(e).",
@@ -655,7 +728,7 @@ const I18N = {
   },
   ru: {
     title_sub: "Эксперимент по записи корейского произношения",
-    intro_1: "Вы будете читать вслух корейские предложения, которые появляются на экране. Весь эксперимент занимает около 15~20 минут.",
+    intro_1: "Вы будете читать вслух корейские предложения, которые появляются на экране. Весь эксперимент занимает около 30 минут.",
     chk_quiet: "Участвуйте в одиночку, в тихой комнате.",
     chk_allow: "Когда браузер спросит о доступе к микрофону, нажмите «Разрешить».",
     chk_phone: "Используйте свой смартфон, а не компьютер или планшет.",
@@ -691,6 +764,9 @@ const I18N = {
     break_instr: "Сейчас начинается основная часть. Читайте предложения так же, в обычном темпе, как вы обычно говорите. Будут короткие перерывы.",
     rest_title: "Сделайте короткий перерыв",
     rest_instr: "Немного отдохните и нажмите кнопку, когда будете готовы. Во время перерыва запись не ведётся.",
+    rest_timeout: "Запись остановлена, потому что некоторое время ничего не нажималось. Когда будете готовы, нажмите «계속», чтобы начать с того же предложения.",
+    rest_pause: "Сейчас перерыв. Запись приостановлена. Когда будете готовы, нажмите «계속», чтобы начать с того же предложения.",
+    rest_block: "Вы прошли {a} из {b} блоков.",
     resume_title: "Продолжить эксперимент",
     resume_instr: "На этом телефоне сохранён эксперимент, который вы начали раньше. Вы можете продолжить с того места, где остановились. Сначала микрофон будет проверен ещё раз.",
     resume_note: "Если страница закроется, откройте ту же ссылку на этом телефоне, и вы сможете продолжить с того места, где остановились.",
@@ -711,7 +787,7 @@ const I18N = {
   },
   tr: {
     title_sub: "Korece telaffuz kayıt deneyi",
-    intro_1: "Ekranda çıkan Korece cümleleri sesli okuyacaksınız. Deneyin tamamı yaklaşık 15~20 dakika sürer.",
+    intro_1: "Ekranda çıkan Korece cümleleri sesli okuyacaksınız. Deneyin tamamı yaklaşık 30 dakika sürer.",
     chk_quiet: "Sessiz bir odada tek başınıza katılın.",
     chk_allow: "Tarayıcı mikrofon izni istediğinde İzin ver'e tıklayın.",
     chk_phone: "Bilgisayar veya tablet değil, kendi akıllı telefonunuzu kullanın.",
@@ -747,6 +823,9 @@ const I18N = {
     break_instr: "Şimdi asıl bölüm başlıyor. Cümleleri aynı şekilde, her zaman konuştuğunuz gibi doğal bir hızda okuyun. Arada kısa molalar olacak.",
     rest_title: "Kısa bir mola verin",
     rest_instr: "Biraz dinlenin ve hazır olduğunuzda düğmeye basın. Mola sırasında kayıt yapılmaz.",
+    rest_timeout: "Bir süre hiçbir şeye basılmadığı için kayıt durduruldu. Hazır olduğunuzda “계속” düğmesine basarak aynı cümleden yeniden başlayın.",
+    rest_pause: "Mola veriyorsunuz. Kayıt duraklatıldı. Hazır olduğunuzda “계속” düğmesine basarak aynı cümleden yeniden başlayın.",
+    rest_block: "{b} bölümden {a} tanesini tamamladınız.",
     resume_title: "Kaldığınız yerden devam",
     resume_instr: "Daha önce başladığınız oturum bu telefonda kayıtlı. Kaldığınız yerden devam edebilirsiniz. Önce mikrofon yeniden kontrol edilecek.",
     resume_note: "Sayfa kapanırsa aynı bağlantıyı bu telefonda yeniden açın; kaldığınız yerden devam edebilirsiniz.",
@@ -769,18 +848,18 @@ const I18N = {
 
 // '단어 익히기' 화면의 언어별 뜻풀이. 키는 STIMULI의 id와 같아야 합니다.
 const GLOSS = {
-  ip:   { en: "mouth", zh: "嘴", vi: "miệng", fr: "bouche", ru: "рот", tr: "ağız" },
-  iph:  { en: "leaf", zh: "叶子", vi: "lá cây", fr: "feuille (d’une plante)", ru: "лист (растения)", tr: "yaprak" },
-  jip:  { en: "house, home", zh: "家，房子", vi: "nhà", fr: "maison", ru: "дом", tr: "ev" },
-  jiph: { en: "straw", zh: "稻草", vi: "rơm", fr: "paille", ru: "солома", tr: "saman" },
-  nat:  { en: "grain, kernel", zh: "谷粒", vi: "hạt ngũ cốc", fr: "grain (de céréale)", ru: "зерно", tr: "tahıl tanesi" },
-  nath: { en: "a single piece", zh: "单个", vi: "từng cái riêng lẻ", fr: "une pièce, à l’unité", ru: "отдельная штука", tr: "tek bir tane" },
-  pat:  { en: "to receive (stem of 받다)", zh: "接受，收到（받다 的词干）", vi: "nhận (gốc của 받다)", fr: "recevoir (radical de 받다)", ru: "получать (основа 받다)", tr: "almak (받다 fiilinin kökü)" },
-  path: { en: "field for crops", zh: "旱田，田地", vi: "ruộng cạn, nương rẫy", fr: "champ", ru: "поле (для посевов)", tr: "tarla" },
-  nak:  { en: "pleasure, joy", zh: "乐趣", vi: "niềm vui, thú vui", fr: "plaisir, joie", ru: "радость, удовольствие", tr: "zevk, keyif" },
-  nakk: { en: "to fish with a hook (stem of 낚다)", zh: "钓（낚다 的词干）", vi: "câu cá (gốc của 낚다)", fr: "pêcher à la ligne (radical de 낚다)", ru: "ловить на удочку (основа 낚다)", tr: "oltayla balık tutmak (낚다 fiilinin kökü)" },
-  pak:  { en: "gourd", zh: "葫芦", vi: "quả bầu", fr: "calebasse, gourde", ru: "тыква-горлянка", tr: "su kabağı" },
-  pakk: { en: "outside", zh: "外面", vi: "bên ngoài", fr: "dehors, l’extérieur", ru: "снаружи, внешняя сторона", tr: "dışarı" },
+  ip:   { en: "mouth", zh: "嘴", vi: "miệng", fr: "bouche", ru: "рот", tr: "ağız", ja: "口" },
+  iph:  { en: "leaf", zh: "叶子", vi: "lá cây", fr: "feuille (d’une plante)", ru: "лист (растения)", tr: "yaprak", ja: "葉" },
+  jip:  { en: "house, home", zh: "家，房子", vi: "nhà", fr: "maison", ru: "дом", tr: "ev", ja: "家" },
+  jiph: { en: "straw", zh: "稻草", vi: "rơm", fr: "paille", ru: "солома", tr: "saman", ja: "わら" },
+  nat:  { en: "grain, kernel", zh: "谷粒", vi: "hạt ngũ cốc", fr: "grain (de céréale)", ru: "зерно", tr: "tahıl tanesi", ja: "穀物の粒" },
+  nath: { en: "a single piece", zh: "单个", vi: "từng cái riêng lẻ", fr: "une pièce, à l’unité", ru: "отдельная штука", tr: "tek bir tane", ja: "一つ一つ、ばら" },
+  pat:  { en: "to receive (stem of 받다)", zh: "接受，收到（받다 的词干）", vi: "nhận (gốc của 받다)", fr: "recevoir (radical de 받다)", ru: "получать (основа 받다)", tr: "almak (받다 fiilinin kökü)", ja: "受け取る（받다の語幹）" },
+  path: { en: "field for crops", zh: "旱田，田地", vi: "ruộng cạn, nương rẫy", fr: "champ", ru: "поле (для посевов)", tr: "tarla", ja: "畑" },
+  nak:  { en: "pleasure, joy", zh: "乐趣", vi: "niềm vui, thú vui", fr: "plaisir, joie", ru: "радость, удовольствие", tr: "zevk, keyif", ja: "楽しみ" },
+  nakk: { en: "to fish with a hook (stem of 낚다)", zh: "钓（낚다 的词干）", vi: "câu cá (gốc của 낚다)", fr: "pêcher à la ligne (radical de 낚다)", ru: "ловить на удочку (основа 낚다)", tr: "oltayla balık tutmak (낚다 fiilinin kökü)", ja: "釣る（낚다の語幹）" },
+  pak:  { en: "gourd", zh: "葫芦", vi: "quả bầu", fr: "calebasse, gourde", ru: "тыква-горлянка", tr: "su kabağı", ja: "ひょうたん" },
+  pakk: { en: "outside", zh: "外面", vi: "bên ngoài", fr: "dehors, l’extérieur", ru: "снаружи, внешняя сторона", tr: "dışarı", ja: "外" },
 };
 
 /* =====================================================================
@@ -985,9 +1064,9 @@ function analyzeLevels(pcm, sr) {
 
 // 진행 상황 저장과 불러오기 (이어서 하기용). 저장소를 쓸 수 없는 브라우저에서는 조용히 건너뜀.
 // 페이지 판 번호. 화면 맨 아래에 작게 보입니다 (휴대전화가 최신 페이지를 열었는지 확인하는 용도).
-const PAGE_VERSION = "2026-12-11";
+const PAGE_VERSION = "2026-12-12-d";
 // 저장 이름에 판을 넣어, 이전 판으로 하다 만 기록(이전 형식의 참여 코드 포함)은 이어서 하지 않도록 함.
-const SAVE_KEY = "kr_rec_session_v4";
+const SAVE_KEY = "kr_rec_session_v3";
 try { localStorage.removeItem("kr_rec_session_v1"); localStorage.removeItem("kr_rec_session_v2"); } catch (e) {}
 function saveProgress() {
   if (!ALLOW_RESUME || state.phase !== "main") return;
@@ -1032,7 +1111,7 @@ function partTag() { return state.resumes ? "_part" + (state.resumes + 1) : ""; 
 const MIN_AGE = 19;
 const OLDEST_BIRTH_YEAR = 1960;
 // 주소 끝에 ?pid=아무코드 를 붙이면 자동 코드 대신 그 값을 그대로 씁니다.
-const LANG_LETTER = { zh: "C", vi: "V", en: "E", fr: "F", ru: "R", tr: "T", ko: "X" };
+const LANG_LETTER = { zh: "C", ja: "J", vi: "V", en: "E", fr: "F", ru: "R", tr: "T", ko: "X" };
 const URL_NO = (new URLSearchParams(location.search).get("no") || "").replace(/[^0-9]/g, "").slice(0, 4);
 function randCode() {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1473,6 +1552,7 @@ function onTimeout() {
   stopRec();
   state.pausedThis = true; state.timedOutThis = true;
   $("rest-text").textContent = "한동안 입력이 없어 녹음을 멈췄습니다. 준비가 되면 '계속'을 눌러 같은 문장부터 다시 시작하세요.";
+  $("rest-text-tr").textContent = t("rest_timeout") || "";
   show("s-rest");
 }
 
@@ -1508,6 +1588,7 @@ function finishTrial(redo, timeout) {
     // 블록이 바뀌는 지점에서 BREAK_EVERY_BLOCKS마다 휴식 (휴식 중에는 녹음하지 않음)
     if (state.phase === "main" && BREAK_EVERY_BLOCKS > 0 && next.block !== last.block && last.block % BREAK_EVERY_BLOCKS === 0) {
       $("rest-text").textContent = `전체 ${REPEATS}개 블록 가운데 ${last.block}개를 마쳤습니다. 잠시 쉬었다가 준비가 되면 '계속'을 누르세요.`;
+      $("rest-text-tr").textContent = t("rest_block") ? t("rest_block").replace("{a}", last.block).replace("{b}", REPEATS) : "";
       show("s-rest"); return;
     }
     runTrial(); return;
@@ -1526,6 +1607,7 @@ $("b-pause").onclick = () => {
   stopRec();
   state.pausedThis = true;
   $("rest-text").textContent = "쉬는 중입니다. 녹음은 멈춰 있습니다. 준비가 되면 '계속'을 눌러 같은 문장부터 다시 시작하세요.";
+  $("rest-text-tr").textContent = t("rest_pause") || "";
   show("s-rest");
 };
 
